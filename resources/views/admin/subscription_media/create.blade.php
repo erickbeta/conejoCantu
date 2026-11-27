@@ -98,6 +98,11 @@
                 <label for="is_active" style="margin-bottom: 0; color: var(--color-white); cursor: pointer;">Publicar inmediatamente (visible en el panel de los suscriptores)</label>
             </div>
 
+            <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" id="send_email_on_create" name="send_email_on_create" value="1" checked style="width: 18px; height: 18px; accent-color: var(--color-red);">
+                <label for="send_email_on_create" style="margin-bottom: 0; color: var(--color-white); cursor: pointer;">✉ Enviar automáticamente por correo a todos los suscriptores activos de las suscripciones seleccionadas</label>
+            </div>
+
             <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
                 <a href="{{ route('admin.subscription-media.index') }}" class="btn" style="background: transparent; border: 1px solid var(--glass-border); color: var(--color-gray); text-decoration: none;">Cancelar</a>
                 <button type="submit" class="btn">Guardar Contenido Multimedia</button>

@@ -90,6 +90,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/subscribers/{subscription}', [\App\Http\Controllers\Admin\SubscriberController::class, 'destroy'])->name('subscribers.destroy');
 
         // Contenido Multimedia por Suscripción
+        Route::post('/subscription-media/{subscription_medium}/send-email', [\App\Http\Controllers\Admin\SubscriptionMediaController::class, 'sendEmail'])->name('subscription-media.send-email');
         Route::resource('/subscription-media', \App\Http\Controllers\Admin\SubscriptionMediaController::class)->except(['show']);
         
         // Rutas de Configuración del Sistema
@@ -102,15 +103,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Rutas de Contacto
         Route::resource('/contacts', \App\Http\Controllers\Admin\ContactMessageController::class)->only(['index', 'show', 'destroy']);
         
-        // Botón de Test de Email
+        // Botón de Test de Email (simula envío completo de Club Oro con sus beneficios y multimedia)
         Route::post('/test-email', function () {
             try {
                 \Illuminate\Support\Facades\Mail::to('contacto@conejocantu.com')->send(new \App\Mail\ThankYouMail([
-                    'name' => 'Piloto de Pruebas',
-                    'plan' => 'Membresía de Prueba',
+                    'name' => 'Piloto de Pruebas (Club Oro)',
+                    'plan' => 'Club Oro',
+                    'member_number' => '00088',
                     'is_subscription' => true,
                 ]));
-                return back()->with('success', '¡Correo de prueba enviado con éxito a contacto@conejocantu.com!');
+                return back()->with('success', '¡Correo de prueba de Club Oro (con todos sus beneficios y multimedia) enviado con éxito a contacto@conejocantu.com!');
             } catch (\Exception $e) {
                 return back()->with('error', 'Error al enviar: ' . $e->getMessage());
             }

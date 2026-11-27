@@ -128,6 +128,10 @@
                             @endif
                         </td>
                         <td style="padding: 1rem; text-align: right; white-space: nowrap;">
+                            <form action="{{ route('admin.subscription-media.send-email', $item) }}" method="POST" style="display:inline; margin-right: 0.4rem;" onsubmit="return confirm('¿Enviar este contenido por correo a todos los suscriptores activos de los planes asignados?');">
+                                @csrf
+                                <button type="submit" class="btn" style="padding: 0.4rem 0.9rem; font-size: 0.8rem; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #4ade80;">✉ Enviar por Correo</button>
+                            </form>
                             <a href="{{ route('admin.subscription-media.edit', $item) }}" class="btn" style="padding: 0.4rem 0.9rem; font-size: 0.8rem; margin-right: 0.4rem; text-decoration: none;">Editar</a>
                             <form action="{{ route('admin.subscription-media.destroy', $item) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar este contenido multimedia?');">
                                 @csrf

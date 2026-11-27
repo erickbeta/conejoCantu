@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ThankYouMail;
+use App\Models\Subscription;
 use App\Models\SubscriptionMedia;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class SubscriptionMediaController extends Controller
@@ -70,8 +74,18 @@ class SubscriptionMediaController extends Controller
 
         $media->save();
 
+        $sentCount = 0;
+        if ($media->is_active && $request->has('send_email_on_create')) {
+            $sentCount = $this->notifySubscribers($media);
+        }
+
+        $msg = 'Contenido multimedia creado exitosamente.';
+        if ($sentCount > 0) {
+            $msg .= " Se envió por correo a {$sentCount} suscriptor(es) activo(s).";
+        }
+
         return redirect()->route('admin.subscription-media.index')
-            ->with('success', 'Contenido multimedia creado exitosamente.');
+            ->with('success', $msg);
     }
 
     public function edit(SubscriptionMedia $subscription_medium)
@@ -124,6 +138,17 @@ class SubscriptionMediaController extends Controller
             ->with('success', 'Contenido multimedia actualizado exitosamente.');
     }
 
+    public function sendEmail(SubscriptionMedia $subscription_medium)
+    {
+        $sentCount = $this->notifySubscribers($subscription_medium);
+
+        if ($sentCount === 0) {
+            return back()->with('error', 'No se encontraron suscriptores activos con correo registrado para los planes de este contenido.');
+        }
+
+        return back()->with('success', "¡Contenido '{$subscription_medium->title}' enviado por correo a {$sentCount} suscriptor(es) activo(s)!");
+    }
+
     public function destroy(SubscriptionMedia $subscription_medium)
     {
         $media = $subscription_medium;
@@ -139,5 +164,54 @@ class SubscriptionMediaController extends Controller
 
         return redirect()->route('admin.subscription-media.index')
             ->with('success', 'Contenido multimedia eliminado.');
+    }
+
+    /**
+     * Send this multimedia item by email to all active subscribers of the matching subscription plans.
+     */
+    protected function notifySubscribers(SubscriptionMedia $media): int
+    {
+        $activeSubscriptions = Subscription::with('user')
+            ->where('status', 'active')
+            ->get();
+
+        $sentEmails = [];
+        $sentCount = 0;
+
+        foreach ($activeSubscriptions as $sub) {
+            if (! $media->isVisibleForPlan($sub->plan_name)) {
+                continue;
+            }
+
+            $email = $sub->user?->email ?? $sub->payer_email;
+            if (! $email || in_array(strtolower($email), $sentEmails, true)) {
+                continue;
+            }
+
+            $recipientName = $sub->user?->name ?? 'Miembro Conejo Club';
+            $memberId = $sub->user?->id ?? $sub->id;
+
+            try {
+                Mail::to($email)->send(new ThankYouMail([
+                    'subject' => '🎬 Nuevo contenido exclusivo en tu ' . $sub->plan_name . ': ' . $media->title,
+                    'name' => $recipientName,
+                    'plan' => $sub->plan_name,
+                    'member_number' => str_pad((string) $memberId, 5, '0', STR_PAD_LEFT),
+                    'is_subscription' => true,
+                    'is_new_media_notification' => true,
+                    'media_items' => [$media],
+                    'claim_url' => ! $sub->user_id && $sub->claim_token
+                        ? route('register', ['payment_token' => $sub->claim_token])
+                        : null,
+                ]));
+
+                $sentEmails[] = strtolower($email);
+                $sentCount++;
+            } catch (\Throwable $e) {
+                Log::error("Error enviando multimedia #{$media->id} a {$email}: " . $e->getMessage());
+            }
+        }
+
+        return $sentCount;
     }
 }
