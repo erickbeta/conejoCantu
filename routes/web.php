@@ -88,6 +88,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/subscribers', [\App\Http\Controllers\Admin\SubscriberController::class, 'index'])->name('subscribers.index');
         Route::patch('/subscribers/{subscription}/status', [\App\Http\Controllers\Admin\SubscriberController::class, 'updateStatus'])->name('subscribers.update-status');
         Route::delete('/subscribers/{subscription}', [\App\Http\Controllers\Admin\SubscriberController::class, 'destroy'])->name('subscribers.destroy');
+
+        // Contenido Multimedia por Suscripción
+        Route::resource('/subscription-media', \App\Http\Controllers\Admin\SubscriptionMediaController::class)->except(['show']);
         
         // Rutas de Configuración del Sistema
         Route::get('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
@@ -120,7 +123,21 @@ Route::post('/contacto', [\App\Http\Controllers\ContactController::class, 'store
 // --- BREEZE USER ROUTES ---
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $user = auth()->user();
+    $mediaItems = collect();
+
+    if ($user && $user->hasActiveSubscription()) {
+        $planName = $user->subscription?->plan_name;
+        $isAdmin = $user->isAdmin();
+
+        $mediaItems = \App\Models\SubscriptionMedia::where('is_active', true)
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->filter(fn (\App\Models\SubscriptionMedia $item) => $item->isVisibleForPlan($planName, $isAdmin));
+    }
+
+    return view('dashboard', compact('mediaItems'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

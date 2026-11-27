@@ -79,34 +79,108 @@
                 <!-- Pantalla Desbloqueada (Contenido Premium) -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <!-- Tarjeta de Membresía Actual -->
-                    <div class="glass-panel p-6 bg-gradient-to-br from-brand-dark to-black border-yellow-500/30">
-                        <div class="text-sm text-gray-400 uppercase tracking-widest mb-1">Tu Membresía</div>
-                        <div class="text-3xl font-racing text-yellow-500 uppercase">{{ $userPlan }}</div>
+                    <div class="glass-panel p-6 bg-gradient-to-br from-brand-dark to-black border-yellow-500/30 flex flex-col justify-between">
+                        <div>
+                            <div class="text-sm text-gray-400 uppercase tracking-widest mb-1">Tu Membresía</div>
+                            <div class="text-3xl font-racing text-yellow-500 uppercase">{{ $userPlan }}</div>
+                            <div class="mt-2 text-xs text-gray-400">
+                                Socio #{{ str_pad($user->id, 5, '0', STR_PAD_LEFT) }}
+                            </div>
+                        </div>
                         <div class="mt-4 text-sm text-gray-300">
                             Estado: <span class="text-green-400 font-bold">Activa</span>
                         </div>
                     </div>
 
-                    <!-- Contenido Exclusivo 1 -->
-                    <div class="glass-panel overflow-hidden md:col-span-2 relative group cursor-pointer">
-                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1541443131876-44b03de101c5?q=80&w=1000&auto=format&fit=crop');"></div>
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-transparent"></div>
-                        
-                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                            <div class="w-16 h-16 rounded-full bg-brand-red/90 flex items-center justify-center pl-1 shadow-[0_0_30px_rgba(230,32,32,0.6)]">
-                                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </div>
-
-                        <div class="absolute bottom-0 left-0 w-full p-6">
-                            <div class="inline-block px-3 py-1 bg-brand-red text-white text-xs font-bold uppercase tracking-wider rounded-md mb-2">Exclusivo Oro</div>
-                            <h4 class="text-2xl font-racing text-white uppercase tracking-wide">Detrás de escena: Preparación F4</h4>
-                            <p class="text-sm text-gray-300 mt-1">Acompáñame en mi rutina de entrenamiento antes del Gran Premio.</p>
-                        </div>
+                    <div class="glass-panel p-6 md:col-span-2 flex flex-col justify-center">
+                        <h4 class="text-2xl font-racing text-white uppercase tracking-wide mb-2">Tu Contenido Exclusivo</h4>
+                        <p class="text-sm text-gray-400">
+                            Aquí tienes acceso directo a los videos, galería de fotos, documentos descargables y noticias exclusivas incluidas en tu nivel de suscripción <strong class="text-white">{{ $userPlan }}</strong>.
+                        </p>
                     </div>
                 </div>
+
+                @if(isset($mediaItems) && $mediaItems->count() > 0)
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        @foreach($mediaItems as $media)
+                            <div class="glass-panel overflow-hidden flex flex-col justify-between border border-white/10 hover:border-brand-red/50 transition-all duration-300">
+                                <div>
+                                    <!-- Media Render -->
+                                    @if($media->media_type === 'video')
+                                        @if($media->youtube_embed_url)
+                                            <div class="aspect-video w-full bg-black">
+                                                <iframe src="{{ $media->youtube_embed_url }}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                            </div>
+                                        @elseif($media->file_path)
+                                            <div class="aspect-video w-full bg-black">
+                                                <video controls class="w-full h-full object-cover" @if($media->thumbnail_path) poster="{{ asset('storage/' . $media->thumbnail_path) }}" @endif>
+                                                    <source src="{{ asset('storage/' . $media->file_path) }}">
+                                                    Tu navegador no soporta la reproducción de video.
+                                                </video>
+                                            </div>
+                                        @elseif($media->thumbnail_path)
+                                            <img src="{{ asset('storage/' . $media->thumbnail_path) }}" alt="{{ $media->title }}" class="w-full h-48 object-cover">
+                                        @endif
+                                    @elseif($media->media_type === 'image')
+                                        @if($media->file_path)
+                                            <a href="{{ asset('storage/' . $media->file_path) }}" target="_blank" class="block overflow-hidden">
+                                                <img src="{{ asset('storage/' . $media->file_path) }}" alt="{{ $media->title }}" class="w-full h-56 object-cover hover:scale-105 transition-transform duration-500">
+                                            </a>
+                                        @elseif($media->thumbnail_path)
+                                            <img src="{{ asset('storage/' . $media->thumbnail_path) }}" alt="{{ $media->title }}" class="w-full h-56 object-cover">
+                                        @endif
+                                    @else
+                                        @if($media->thumbnail_path)
+                                            <img src="{{ asset('storage/' . $media->thumbnail_path) }}" alt="{{ $media->title }}" class="w-full h-48 object-cover">
+                                        @endif
+                                    @endif
+
+                                    <div class="p-6">
+                                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                                            <span class="px-2.5 py-1 bg-brand-red text-white text-xs font-bold uppercase tracking-wider rounded">
+                                                @if($media->media_type === 'video') 🎬 Video
+                                                @elseif($media->media_type === 'image') 📸 Foto
+                                                @elseif($media->media_type === 'document') 📄 Descargable
+                                                @else 📰 Noticia
+                                                @endif
+                                            </span>
+                                            @if(empty($media->allowed_plans))
+                                                <span class="px-2.5 py-1 bg-white/10 text-gray-300 text-xs rounded">Conejo Club</span>
+                                            @else
+                                                @foreach($media->allowed_plans as $pKey)
+                                                    <span class="px-2.5 py-1 bg-yellow-500/20 text-yellow-400 text-xs font-semibold rounded">{{ $pKey }}</span>
+                                                @endforeach
+                                            @endif
+                                        </div>
+
+                                        <h4 class="text-2xl font-racing text-white uppercase tracking-wide mb-2">{{ $media->title }}</h4>
+                                        @if($media->description)
+                                            <p class="text-sm text-gray-300 whitespace-pre-line leading-relaxed">{{ $media->description }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                @if($media->file_path && in_array($media->media_type, ['document', 'image']))
+                                    <div class="px-6 pb-6 pt-2">
+                                        <a href="{{ asset('storage/' . $media->file_path) }}" download class="block text-center w-full bg-brand-red hover:bg-red-700 text-white font-racing uppercase tracking-wider text-lg py-2.5 rounded-lg transition-colors">
+                                            Descargar Archivo
+                                        </a>
+                                    </div>
+                                @elseif($media->external_url && !$media->youtube_embed_url)
+                                    <div class="px-6 pb-6 pt-2">
+                                        <a href="{{ $media->external_url }}" target="_blank" rel="noopener" class="block text-center w-full bg-brand-red hover:bg-red-700 text-white font-racing uppercase tracking-wider text-lg py-2.5 rounded-lg transition-colors">
+                                            Abrir Contenido
+                                        </a>
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="glass-panel p-10 text-center">
+                        <p class="text-gray-400">Próximamente encontrarás nuevo contenido multimedia exclusivo para tu membresía.</p>
+                    </div>
+                @endif
             @endif
             
         </div>

@@ -11,11 +11,31 @@ class SubscriberController extends Controller
 {
     public function index(Request $request)
     {
-        // Solo mostrar suscripciones/aportaciones con pago confirmado (active)
+        // Excluir siempre los intentos no pagados ('pending'); mostrar 'active' y 'cancelled'
         $query = Subscription::with('user')
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'cancelled'])
             ->orderBy('created_at', 'desc');
 
+        // Filtro por estado (active | cancelled | todos los pagados/cancelados)
+        if ($request->filled('status') && in_array($request->status, ['active', 'cancelled'])) {
+            $query->where('status', $request->status);
+        }
+
+        // Filtro por vinculación de cuenta (registered | unclaimed)
+        if ($request->filled('account')) {
+            if ($request->account === 'registered') {
+                $query->whereNotNull('user_id');
+            } elseif ($request->account === 'unclaimed') {
+                $query->whereNull('user_id');
+            }
+        }
+
+        // Filtro por tipo de plan
+        if ($request->filled('plan')) {
+            $query->where('plan_name', $request->plan);
+        }
+
+        // Búsqueda por texto
         if ($request->filled('search')) {
             $search = trim($request->search);
             $query->where(function ($q) use ($search) {
@@ -31,28 +51,46 @@ class SubscriberController extends Controller
 
         $subscriptions = $query->paginate(20)->withQueryString();
 
-        $users = User::with('subscription')
+        // Planes disponibles (solo de suscripciones activas o canceladas)
+        $availablePlans = Subscription::whereIn('status', ['active', 'cancelled'])
+            ->select('plan_name')
+            ->distinct()
+            ->pluck('plan_name');
+
+        // Usuarios registrados con filtro opcional
+        $usersQuery = User::with(['subscription' => function ($q) {
+                $q->whereIn('status', ['active', 'cancelled']);
+            }])
             ->where('is_admin', false)
-            ->whereHas('subscription', function ($q) {
-                $q->where('status', 'active');
-            })
-            ->orderBy('created_at', 'desc')
-            ->get();
+            ->orderBy('created_at', 'desc');
+
+        if ($request->filled('user_filter')) {
+            if ($request->user_filter === 'active') {
+                $usersQuery->whereHas('subscription', fn ($q) => $q->where('status', 'active'));
+            } elseif ($request->user_filter === 'cancelled') {
+                $usersQuery->whereHas('subscription', fn ($q) => $q->where('status', 'cancelled'));
+            } elseif ($request->user_filter === 'no_sub') {
+                $usersQuery->whereDoesntHave('subscription', fn ($q) => $q->whereIn('status', ['active', 'cancelled']));
+            }
+        }
+
+        $users = $usersQuery->get();
 
         $stats = [
             'active_count' => Subscription::where('status', 'active')->count(),
+            'cancelled_count' => Subscription::where('status', 'cancelled')->count(),
             'total_amount' => Subscription::where('status', 'active')->sum('amount'),
             'unclaimed_count' => Subscription::where('status', 'active')->whereNull('user_id')->count(),
-            'registered_users' => $users->count(),
+            'registered_users' => User::where('is_admin', false)->count(),
         ];
 
-        return view('admin.subscribers.index', compact('subscriptions', 'users', 'stats'));
+        return view('admin.subscribers.index', compact('subscriptions', 'users', 'stats', 'availablePlans'));
     }
 
     public function updateStatus(Request $request, Subscription $subscription)
     {
         $request->validate([
-            'status' => 'required|in:active,pending,cancelled',
+            'status' => 'required|in:active,cancelled',
         ]);
 
         $updateData = ['status' => $request->status];
