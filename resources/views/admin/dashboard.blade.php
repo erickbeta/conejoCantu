@@ -124,11 +124,17 @@
             <h2 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
                 <span style="color: var(--color-red); font-size: 1.5rem;">🛠</span> Herramientas
             </h2>
-            <p style="color: var(--color-gray); margin-bottom: 1.5rem;">Prueba que el sistema de envío de correos esté funcionando correctamente.</p>
-            <form action="{{ route('admin.test.email') }}" method="POST">
-                @csrf
-                <button type="submit" class="btn" style="background: var(--color-red); color: white; cursor: pointer; width: 100%;">Enviar Correo de Prueba</button>
-            </form>
+            <p style="color: var(--color-gray); margin-bottom: 1.5rem;">Prueba el envío de correos o recarga la configuración del archivo <code>.env</code>.</p>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <form action="{{ route('admin.test.email') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn" style="background: var(--color-red); color: white; cursor: pointer; width: 100%;">Enviar Correo de Prueba</button>
+                </form>
+                <form action="{{ route('admin.clear.cache') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn" style="background: transparent; border: 1px solid var(--glass-border); color: var(--color-gray); cursor: pointer; width: 100%; font-size: 0.85rem; padding: 0.6rem;">Limpiar Caché de Configuración (.env)</button>
+                </form>
+            </div>
         </div>
 
     </div>

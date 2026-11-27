@@ -115,6 +115,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 return back()->with('error', 'Error al enviar: ' . $e->getMessage());
             }
         })->name('test.email');
+
+        // Limpiar caché de configuración (útil tras editar .env en producción)
+        Route::post('/clear-cache', function () {
+            try {
+                \Illuminate\Support\Facades\Artisan::call('config:clear');
+                \Illuminate\Support\Facades\Artisan::call('cache:clear');
+                return back()->with('success', '¡Caché de configuración y sistema limpiada correctamente!');
+            } catch (\Exception $e) {
+                return back()->with('error', 'Error al limpiar caché: ' . $e->getMessage());
+            }
+        })->name('clear.cache');
     });
 });
 
