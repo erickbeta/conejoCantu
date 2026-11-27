@@ -55,7 +55,7 @@ class User extends Authenticatable
 
     public function subscription()
     {
-        return $this->hasOne(Subscription::class)->latestOfMany();
+        return $this->hasOne(Subscription::class)->where('status', 'active')->latest();
     }
 
     public function hasActiveSubscription()

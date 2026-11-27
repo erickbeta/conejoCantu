@@ -11,11 +11,10 @@ class SubscriberController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Subscription::with('user')->orderBy('created_at', 'desc');
-
-        if ($request->filled('status') && in_array($request->status, ['active', 'pending', 'cancelled'])) {
-            $query->where('status', $request->status);
-        }
+        // Solo mostrar suscripciones/aportaciones con pago confirmado (active)
+        $query = Subscription::with('user')
+            ->where('status', 'active')
+            ->orderBy('created_at', 'desc');
 
         if ($request->filled('search')) {
             $search = trim($request->search);
@@ -34,6 +33,9 @@ class SubscriberController extends Controller
 
         $users = User::with('subscription')
             ->where('is_admin', false)
+            ->whereHas('subscription', function ($q) {
+                $q->where('status', 'active');
+            })
             ->orderBy('created_at', 'desc')
             ->get();
 

@@ -47,23 +47,15 @@
         </div>
     </div>
 
-    <!-- Filtros y Búsqueda -->
+    <!-- Búsqueda -->
     <div class="glass-panel" style="padding: 1.25rem; margin-bottom: 1.5rem;">
         <form method="GET" action="{{ route('admin.subscribers.index') }}" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
             <div style="flex: 1; min-width: 240px;">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por nombre, correo, plan o ID de Mercado Pago...">
-            </div>
-            <div>
-                <select name="status" style="padding: 0.8rem 1rem; background: rgba(0, 0, 0, 0.5); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--color-white); font-size: 1rem;">
-                    <option value="">Todos los estados</option>
-                    <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Activos</option>
-                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pendientes</option>
-                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelados</option>
-                </select>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar suscriptor activo por nombre, correo, plan o ID de Mercado Pago...">
             </div>
             <div style="display: flex; gap: 0.5rem;">
-                <button type="submit" class="btn" style="padding: 0.8rem 1.25rem;">Filtrar</button>
-                @if(request()->filled('search') || request()->filled('status'))
+                <button type="submit" class="btn" style="padding: 0.8rem 1.25rem;">Buscar</button>
+                @if(request()->filled('search'))
                     <a href="{{ route('admin.subscribers.index') }}" class="btn" style="padding: 0.8rem 1.25rem; background: transparent; border: 1px solid var(--glass-border); color: var(--color-gray); text-decoration: none;">Limpiar</a>
                 @endif
             </div>
@@ -141,16 +133,6 @@
                         @endif
                     </td>
                     <td style="padding: 1rem; text-align: right; white-space: nowrap;">
-                        <form action="{{ route('admin.subscribers.update-status', $sub) }}" method="POST" style="display: inline-block; margin-right: 0.5rem;">
-                            @csrf
-                            @method('PATCH')
-                            <select name="status" onchange="this.form.submit()" style="padding: 0.35rem 0.6rem; background: rgba(0, 0, 0, 0.6); border: 1px solid var(--glass-border); border-radius: 6px; color: var(--color-white); font-size: 0.8rem; cursor: pointer;">
-                                <option value="active" {{ $sub->status === 'active' ? 'selected' : '' }}>Activo</option>
-                                <option value="pending" {{ $sub->status === 'pending' ? 'selected' : '' }}>Pendiente</option>
-                                <option value="cancelled" {{ $sub->status === 'cancelled' ? 'selected' : '' }}>Cancelado</option>
-                            </select>
-                        </form>
-
                         <form action="{{ route('admin.subscribers.destroy', $sub) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('¿Seguro que deseas eliminar este registro de suscripción?');">
                             @csrf
                             @method('DELETE')
@@ -161,7 +143,7 @@
                 @empty
                 <tr>
                     <td colspan="8" style="padding: 2.5rem; text-align: center; color: var(--color-gray);">
-                        No se encontraron suscripciones ni aportaciones registradas.
+                        No se encontraron suscripciones ni aportaciones con pago confirmado.
                     </td>
                 </tr>
                 @endforelse
