@@ -64,6 +64,35 @@
                 </div>
             @endif
 
+            <!-- Credencial Personalizada Club Elite -->
+            @if(!empty($credential) && (!empty($credential['svg_url']) || !empty($credential['pptx_url']) || !empty($credential['png_url'])))
+                <div class="box" style="border-color: #e62020; background-color: #16161a;">
+                    <div class="box-title">🪪 Tu Credencial Oficial Club Elite Personalizada</div>
+                    <p style="font-size: 14px; color: #d1d5db; margin-top: 0;">
+                        Hemos generado automáticamente tu credencial oficial personalizada con tu nombre (<strong style="color: #fff;">{{ mb_strtoupper($data['name'] ?? 'Socio Elite') }}</strong>) y tu número oficial de socio (<strong style="color: #facc15;">#{{ $data['member_number'] ?? '0006' }}</strong>).
+                    </p>
+                    @if(!empty($credential['png_url']))
+                        <div style="margin: 14px 0; text-align: center;">
+                            <img src="{{ $credential['png_url'] }}" alt="Credencial Oficial Club Elite" style="max-width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);">
+                        </div>
+                    @endif
+                    <p style="font-size: 13px; color: #9ca3af;">
+                        La encontrarás adjunta directamente en este correo lista para descargar e imprimir, y también disponible en los siguientes enlaces:
+                    </p>
+                    <div style="margin-top: 12px;">
+                        @if(!empty($credential['png_url']))
+                            <a href="{{ $credential['png_url'] }}" target="_blank" class="btn-sm" style="margin-right: 8px;">⬇ Descargar Imagen (.PNG)</a>
+                        @endif
+                        @if(!empty($credential['pptx_url']))
+                            <a href="{{ $credential['pptx_url'] }}" target="_blank" class="btn-sm" style="margin-right: 8px;">⬇ Descargar Credencial (.PPTX)</a>
+                        @endif
+                        @if(!empty($credential['svg_url']))
+                            <a href="{{ $credential['svg_url'] }}" target="_blank" class="btn-sm">🪪 Ver Credencial en Alta Resolución</a>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             <!-- Contenido Multimedia asignado a la suscripción -->
             @if(isset($mediaItems) && $mediaItems->count() > 0)
                 <div class="box">

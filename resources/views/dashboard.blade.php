@@ -100,6 +100,74 @@
                     </div>
                 </div>
 
+                @if(!empty($credential) && !empty($credential['svg_url']))
+                    @php
+                        $credMemberNumber = $user->formatted_member_number ?? ($user->isAdmin() ? '0088' : '0006');
+                    @endphp
+                    <div class="glass-panel p-6 md:p-8 border border-brand-red/50">
+                        <div class="flex flex-col lg:flex-row items-center gap-8">
+                            <div class="w-full lg:w-3/5">
+                                <div class="rounded-xl overflow-hidden border border-white/15 shadow-2xl bg-black">
+                                    <img id="elite-credential-img" src="{{ $credential['svg_url'] }}?v={{ time() }}" alt="Credencial Oficial Club Elite" class="w-full h-auto block" crossorigin="anonymous">
+                                </div>
+                            </div>
+                            <div class="w-full lg:w-2/5 flex flex-col justify-center space-y-4">
+                                <div class="inline-block w-fit px-3 py-1 bg-brand-red/20 border border-brand-red text-brand-red text-xs font-bold uppercase tracking-widest rounded-full">
+                                    Credencial Oficial Personalizada
+                                </div>
+                                <h3 class="text-3xl font-racing uppercase text-white tracking-wide">
+                                    Credencial <span class="text-brand-red">Club Elite</span>
+                                </h3>
+                                <p class="text-sm text-gray-300 leading-relaxed">
+                                    Tu credencial oficial de miembro <strong class="text-white">{{ $user->name }}</strong> (<strong class="text-yellow-400">Socio #{{ $credMemberNumber }}</strong>) ha sido generada automáticamente y está lista para que la descargues o la imprimas.
+                                </p>
+                                <div class="flex flex-col sm:flex-row lg:flex-col gap-3 pt-2">
+                                    <button type="button" onclick="downloadCredentialPng('{{ $credMemberNumber }}')" class="w-full bg-brand-red hover:bg-red-700 text-white font-racing uppercase tracking-wider text-lg py-3 px-6 rounded-xl transition-all shadow-[0_0_20px_rgba(230,32,32,0.4)] text-center cursor-pointer">
+                                        ⬇ Descargar Imagen Lista para Imprimir (PNG)
+                                    </button>
+                                    <button type="button" onclick="printCredential()" class="w-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-racing uppercase tracking-wider text-lg py-2.5 px-6 rounded-xl transition-all text-center cursor-pointer">
+                                        🖨 Imprimir Credencial Ahora
+                                    </button>
+                                    @if(!empty($credential['pptx_url']))
+                                        <a href="{{ $credential['pptx_url'] }}" download="Credencial-Club-Elite-{{ $credMemberNumber }}.pptx" class="w-full bg-transparent hover:bg-white/5 border border-white/15 text-gray-300 font-racing uppercase tracking-wider text-base py-2.5 px-6 rounded-xl transition-all text-center block">
+                                            ⬇ Descargar Documento Editable (.PPTX)
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        function downloadCredentialPng(memberNumber) {
+                            const img = document.getElementById('elite-credential-img');
+                            if (!img) return;
+                            const canvas = document.createElement('canvas');
+                            canvas.width = 1400;
+                            canvas.height = 800;
+                            const ctx = canvas.getContext('2d');
+                            const tempImg = new Image();
+                            tempImg.crossOrigin = 'anonymous';
+                            tempImg.onload = function () {
+                                ctx.drawImage(tempImg, 0, 0, 1400, 800);
+                                const link = document.createElement('a');
+                                link.download = 'Credencial-Club-Elite-' + memberNumber + '.png';
+                                link.href = canvas.toDataURL('image/png');
+                                link.click();
+                            };
+                            tempImg.src = img.src;
+                        }
+
+                        function printCredential() {
+                            const img = document.getElementById('elite-credential-img');
+                            if (!img) return;
+                            const win = window.open('', '_blank');
+                            win.document.write('<html><head><title>Imprimir Credencial Club Elite</title><style>body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#000;}img{max-width:100%;height:auto;}</style></head><body><img src="' + img.src + '" onload="window.print();"/></body></html>');
+                            win.document.close();
+                        }
+                    </script>
+                @endif
+
                 @if(isset($mediaItems) && $mediaItems->count() > 0)
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         @foreach($mediaItems as $media)

@@ -111,4 +111,20 @@ class SubscriberController extends Controller
 
         return back()->with('success', 'Registro de suscripción eliminado correctamente.');
     }
+
+    public function downloadCredential(Subscription $subscription)
+    {
+        $service = new \App\Services\CredentialGeneratorService();
+        $cred = $service->generateForSubscription($subscription);
+
+        if (!empty($cred['pptx_path']) && \Illuminate\Support\Facades\Storage::disk('public')->exists($cred['pptx_path'])) {
+            $num = $subscription->formatted_member_number ?? '0006';
+            return \Illuminate\Support\Facades\Storage::disk('public')->download(
+                $cred['pptx_path'],
+                "Credencial-Club-Elite-{$num}.pptx"
+            );
+        }
+
+        return back()->with('error', 'No se pudo generar la credencial.');
+    }
 }

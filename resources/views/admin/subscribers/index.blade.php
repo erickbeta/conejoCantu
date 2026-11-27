@@ -141,6 +141,11 @@
                     </td>
                     <td style="padding: 1rem; font-weight: 700;">
                         {{ $sub->plan_name }}
+                        @if(\App\Services\CredentialGeneratorService::isElitePlan($sub->plan_name))
+                            <div style="margin-top: 4px;">
+                                <a href="{{ route('admin.subscribers.credential', $sub) }}" style="font-size: 0.75rem; color: #4ade80; text-decoration: underline;">🪪 Descargar Credencial Elite</a>
+                            </div>
+                        @endif
                     </td>
                     <td style="padding: 1rem; font-weight: 700; color: var(--color-white);">
                         MXN ${{ number_format($sub->amount, 2) }}

@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\SubscriptionMedia;
+use App\Services\CredentialGeneratorService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
@@ -18,6 +19,7 @@ class ThankYouMail extends Mailable
     public array $data;
     public array $benefits;
     public $mediaItems;
+    public ?array $credential = null;
 
     /**
      * Create a new message instance.
@@ -28,6 +30,17 @@ class ThankYouMail extends Mailable
         $plan = $data['plan'] ?? 'Club Oro';
 
         $this->benefits = self::getBenefitsForPlan($plan);
+
+        // Si la suscripción es Club Elite, generar automáticamente su credencial personalizada
+        if (CredentialGeneratorService::isElitePlan($plan) || !empty($data['include_credential'])) {
+            try {
+                $memberName = $data['name'] ?? 'MIEMBRO CLUB ELITE';
+                $memberNumber = $data['member_number'] ?? '0006';
+                $this->credential = (new CredentialGeneratorService())->generate($memberName, (string) $memberNumber, 'CLUB  ELITE');
+            } catch (\Throwable $e) {
+                $this->credential = null;
+            }
+        }
 
         // Si se pasa una colección específica de multimedia (ej. al notificar un nuevo contenido), usarla;
         // de lo contrario, cargar todo el contenido multimedia activo que corresponde a esta suscripción.
@@ -139,6 +152,24 @@ class ThankYouMail extends Mailable
     public function attachments(): array
     {
         $attachments = [];
+
+        // Adjuntar credencial personalizada si se generó para Club Elite (o en correo de prueba)
+        if (!empty($this->credential)) {
+            $memberNumber = $this->data['member_number'] ?? '0006';
+            if (!empty($this->credential['png_path']) && Storage::disk('public')->exists($this->credential['png_path'])) {
+                $attachments[] = Attachment::fromPath(Storage::disk('public')->path($this->credential['png_path']))
+                    ->as("Credencial-Club-Elite-{$memberNumber}.png")
+                    ->withMime('image/png');
+            } elseif (!empty($this->credential['svg_path']) && Storage::disk('public')->exists($this->credential['svg_path'])) {
+                $attachments[] = Attachment::fromPath(Storage::disk('public')->path($this->credential['svg_path']))
+                    ->as("Credencial-Club-Elite-{$memberNumber}.svg")
+                    ->withMime('image/svg+xml');
+            }
+            if (!empty($this->credential['pptx_path']) && Storage::disk('public')->exists($this->credential['pptx_path'])) {
+                $attachments[] = Attachment::fromPath(Storage::disk('public')->path($this->credential['pptx_path']))
+                    ->as("Credencial-Club-Elite-{$memberNumber}.pptx");
+            }
+        }
 
         foreach ($this->mediaItems as $media) {
             if ($media->file_path && in_array($media->media_type, ['document', 'image'], true)) {

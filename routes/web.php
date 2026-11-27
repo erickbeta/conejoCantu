@@ -86,6 +86,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Suscriptores
         Route::get('/subscribers', [\App\Http\Controllers\Admin\SubscriberController::class, 'index'])->name('subscribers.index');
+        Route::get('/subscribers/{subscription}/credential', [\App\Http\Controllers\Admin\SubscriberController::class, 'downloadCredential'])->name('subscribers.credential');
         Route::patch('/subscribers/{subscription}/status', [\App\Http\Controllers\Admin\SubscriberController::class, 'updateStatus'])->name('subscribers.update-status');
         Route::delete('/subscribers/{subscription}', [\App\Http\Controllers\Admin\SubscriberController::class, 'destroy'])->name('subscribers.destroy');
 
@@ -103,16 +104,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Rutas de Contacto
         Route::resource('/contacts', \App\Http\Controllers\Admin\ContactMessageController::class)->only(['index', 'show', 'destroy']);
         
-        // Botón de Test de Email (simula envío completo de Club Oro con sus beneficios y multimedia)
+        // Botón de Test de Email (simula envío con beneficios, multimedia y la Credencial Elite personalizada)
         Route::post('/test-email', function () {
             try {
                 \Illuminate\Support\Facades\Mail::to('contacto@conejocantu.com')->send(new \App\Mail\ThankYouMail([
-                    'name' => 'Piloto de Pruebas (Club Oro)',
+                    'name' => 'Piloto de Pruebas',
                     'plan' => 'Club Oro',
                     'member_number' => '0006',
                     'is_subscription' => true,
+                    'include_credential' => true,
                 ]));
-                return back()->with('success', '¡Correo de prueba de Club Oro (con todos sus beneficios y multimedia) enviado con éxito a contacto@conejocantu.com!');
+                return back()->with('success', '¡Correo de prueba (con beneficios, multimedia y Credencial Elite personalizada #0006) enviado con éxito a contacto@conejocantu.com!');
             } catch (\Exception $e) {
                 return back()->with('error', 'Error al enviar: ' . $e->getMessage());
             }
@@ -138,6 +140,7 @@ Route::post('/contacto', [\App\Http\Controllers\ContactController::class, 'store
 Route::get('/dashboard', function () {
     $user = auth()->user();
     $mediaItems = collect();
+    $credential = null;
 
     if ($user && $user->hasActiveSubscription()) {
         $planName = $user->subscription?->plan_name;
@@ -148,9 +151,18 @@ Route::get('/dashboard', function () {
             ->orderBy('created_at', 'desc')
             ->get()
             ->filter(fn (\App\Models\SubscriptionMedia $item) => $item->isVisibleForPlan($planName, $isAdmin));
+
+        if ($isAdmin || \App\Services\CredentialGeneratorService::isElitePlan($planName)) {
+            $memberNum = $user->formatted_member_number ?? ($isAdmin ? '0088' : '0006');
+            $credential = (new \App\Services\CredentialGeneratorService())->generate(
+                $user->name,
+                $memberNum,
+                'CLUB  ELITE'
+            );
+        }
     }
 
-    return view('dashboard', compact('mediaItems'));
+    return view('dashboard', compact('mediaItems', 'credential'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
