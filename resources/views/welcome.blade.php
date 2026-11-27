@@ -258,21 +258,11 @@
             </div>
 
         
-            <!-- Banner Central ¡SÚMATE AQUÍ! (Con imagen GrupoLagunasV5 de fondo) 
+            <!-- Banner Central ¡SÚMATE AQUÍ! (Con imagen GrupoLagunasV5 de fondo) -->
             <div class="lg:col-span-4 flex justify-center items-center z-20 my-4 lg:my-0">
-                <a href="#suscripciones" class="group relative block w-full max-w-md rounded-2xl border-2 border-brand-red bg-black shadow-[0_0_35px_rgba(230,32,32,0.45)] hover:shadow-[0_0_50px_rgba(230,32,32,0.85)] transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] overflow-hidden pulse-glow floating" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);">
-                    <img src="{{ asset('images/GrupoLagunasV5.jpg') }}" alt="¡Súmate Aquí!" class="w-full h-auto object-contain block transition-transform duration-500 group-hover:scale-105">
-
-                    <div class="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-racing-shimmer pointer-events-none"></div>
-
-                    <div class="w-full bg-gradient-to-r from-brand-black via-brand-red to-brand-black py-2.5 px-4 text-center border-t border-brand-red/60">
-                        <span class="font-racing text-3xl sm:text-4xl uppercase tracking-widest text-white group-hover:text-yellow-400 transition-colors leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                            ¡SÚMATE AQUÍ!
-                        </span>
-                    </div>
-                </a>
+           
             </div>
-    -->
+    
             
             <!-- Image Placeholder Right -->
             <div class="lg:col-span-4 flex justify-center items-end h-[50vh] md:h-[60vh] lg:h-[80vh] relative animate-fade-in-up mt-8 lg:mt-0" style="animation-delay: 0.3s;">
