@@ -257,7 +257,9 @@
                 </div>
             </div>
 
+        
             <!-- Banner Central ¡SÚMATE AQUÍ! (Con imagen GrupoLagunasV5 de fondo) -->
+             <!--
             <div class="lg:col-span-4 flex justify-center items-center z-20 my-4 lg:my-0">
                 <a href="#suscripciones" class="group relative block w-full max-w-md rounded-2xl border-2 border-brand-red bg-black shadow-[0_0_35px_rgba(230,32,32,0.45)] hover:shadow-[0_0_50px_rgba(230,32,32,0.85)] transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] overflow-hidden pulse-glow floating" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);">
                     <!-- Imagen de fondo adaptada al contenedor -->
@@ -274,6 +276,9 @@
                     </div>
                 </a>
             </div>
+    -->
+            
+    
             
             <!-- Image Placeholder Right -->
             <div class="lg:col-span-4 flex justify-center items-end h-[50vh] md:h-[60vh] lg:h-[80vh] relative animate-fade-in-up mt-8 lg:mt-0" style="animation-delay: 0.3s;">
