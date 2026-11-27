@@ -106,7 +106,7 @@ class RegisteredUserController extends Controller
                 Mail::to($user->email)->send(new ThankYouMail([
                     'name' => $user->name,
                     'plan' => $subscription->plan_name,
-                    'member_number' => str_pad((string) $user->id, 5, '0', STR_PAD_LEFT),
+                    'member_number' => $subscription->fresh()->formatted_member_number,
                     'is_subscription' => $subscription->plan_name !== 'Aportación Única',
                 ]));
             } catch (\Exception $e) {

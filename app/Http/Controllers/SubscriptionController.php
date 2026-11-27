@@ -250,7 +250,7 @@ class SubscriptionController extends Controller
                     Mail::to($user->email)->send(new ThankYouMail([
                         'name' => $user->name,
                         'plan' => $subscription->plan_name,
-                        'member_number' => str_pad((string) $user->id, 5, '0', STR_PAD_LEFT),
+                        'member_number' => $subscription->fresh()->formatted_member_number,
                         'is_subscription' => $subscription->plan_name !== 'Aportación Única',
                     ]));
                 } catch (\Exception $e) {
@@ -271,7 +271,7 @@ class SubscriptionController extends Controller
                 Mail::to($payerEmail)->send(new ThankYouMail([
                     'name' => 'Nuevo Miembro Conejo Club',
                     'plan' => $subscription->plan_name,
-                    'member_number' => str_pad((string) $subscription->id, 5, '0', STR_PAD_LEFT),
+                    'member_number' => $subscription->fresh()->formatted_member_number,
                     'is_subscription' => true,
                     'claim_url' => route('register', ['payment_token' => $subscription->claim_token]),
                 ]));

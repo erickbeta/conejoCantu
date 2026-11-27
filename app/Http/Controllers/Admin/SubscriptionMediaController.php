@@ -189,14 +189,14 @@ class SubscriptionMediaController extends Controller
             }
 
             $recipientName = $sub->user?->name ?? 'Miembro Conejo Club';
-            $memberId = $sub->user?->id ?? $sub->id;
+            $memberNumber = $sub->formatted_member_number ?? $sub->user?->formatted_member_number;
 
             try {
                 Mail::to($email)->send(new ThankYouMail([
                     'subject' => '🎬 Nuevo contenido exclusivo en tu ' . $sub->plan_name . ': ' . $media->title,
                     'name' => $recipientName,
                     'plan' => $sub->plan_name,
-                    'member_number' => str_pad((string) $memberId, 5, '0', STR_PAD_LEFT),
+                    'member_number' => $memberNumber,
                     'is_subscription' => true,
                     'is_new_media_notification' => true,
                     'media_items' => [$media],

@@ -84,7 +84,7 @@
                             <div class="text-sm text-gray-400 uppercase tracking-widest mb-1">Tu Membresía</div>
                             <div class="text-3xl font-racing text-yellow-500 uppercase">{{ $userPlan }}</div>
                             <div class="mt-2 text-xs text-gray-400">
-                                Socio #{{ str_pad($user->id, 5, '0', STR_PAD_LEFT) }}
+                                Socio #{{ $user->formatted_member_number ?? ($user->isAdmin() ? '0088' : '0006') }}
                             </div>
                         </div>
                         <div class="mt-4 text-sm text-gray-300">

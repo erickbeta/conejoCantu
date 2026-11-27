@@ -104,7 +104,7 @@
         <table style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
                 <tr style="border-bottom: 1px solid var(--glass-border);">
-                    <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;">#</th>
+                    <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;"># Socio</th>
                     <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;">Suscriptor / Usuario</th>
                     <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;">Plan</th>
                     <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;">Monto</th>
@@ -117,8 +117,8 @@
             <tbody>
                 @forelse($subscriptions as $sub)
                 <tr style="border-bottom: 1px solid var(--glass-border);">
-                    <td style="padding: 1rem; color: var(--color-gray);">
-                        #{{ str_pad($sub->id, 4, '0', STR_PAD_LEFT) }}
+                    <td style="padding: 1rem; color: var(--color-red); font-weight: 800;">
+                        #{{ $sub->formatted_member_number ?? '—' }}
                     </td>
                     <td style="padding: 1rem;">
                         @if($sub->user)
@@ -126,7 +126,7 @@
                             <div style="font-size: 0.85rem; color: var(--color-gray);">
                                 <a href="mailto:{{ $sub->user->email }}" style="color: var(--color-gray);">{{ $sub->user->email }}</a>
                             </div>
-                            <div style="font-size: 0.75rem; color: #4ade80; margin-top: 2px;">Socio #{{ str_pad($sub->user->id, 5, '0', STR_PAD_LEFT) }}</div>
+                            <div style="font-size: 0.75rem; color: #4ade80; margin-top: 2px;">Socio #{{ $sub->formatted_member_number ?? $sub->user->formatted_member_number }}</div>
                         @else
                             <div style="font-weight: 600; color: #facc15;">Sin cuenta vinculada</div>
                             @if($sub->payer_email)
@@ -245,7 +245,11 @@
                 @forelse($users as $user)
                 <tr style="border-bottom: 1px solid var(--glass-border);">
                     <td style="padding: 1rem; color: var(--color-red); font-weight: 700;">
-                        #{{ str_pad($user->id, 5, '0', STR_PAD_LEFT) }}
+                        @if($user->formatted_member_number)
+                            #{{ $user->formatted_member_number }}
+                        @else
+                            <span style="color: var(--color-gray); font-weight: normal;">Sin asignar</span>
+                        @endif
                     </td>
                     <td style="padding: 1rem; font-weight: 700;">{{ $user->name }}</td>
                     <td style="padding: 1rem;">

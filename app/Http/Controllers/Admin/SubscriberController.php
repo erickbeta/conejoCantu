@@ -38,10 +38,12 @@ class SubscriberController extends Controller
         // Búsqueda por texto
         if ($request->filled('search')) {
             $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
+            $numericSearch = ltrim($search, '#0');
+            $query->where(function ($q) use ($search, $numericSearch) {
                 $q->where('plan_name', 'like', "%{$search}%")
                   ->orWhere('payer_email', 'like', "%{$search}%")
                   ->orWhere('mercadopago_id', 'like', "%{$search}%")
+                  ->when($numericSearch !== '' && is_numeric($numericSearch), fn ($nq) => $nq->orWhere('member_number', (int) $numericSearch))
                   ->orWhereHas('user', function ($uq) use ($search) {
                       $uq->where('name', 'like', "%{$search}%")
                          ->orWhere('email', 'like', "%{$search}%");

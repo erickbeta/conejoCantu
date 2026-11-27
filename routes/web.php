@@ -109,7 +109,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 \Illuminate\Support\Facades\Mail::to('contacto@conejocantu.com')->send(new \App\Mail\ThankYouMail([
                     'name' => 'Piloto de Pruebas (Club Oro)',
                     'plan' => 'Club Oro',
-                    'member_number' => '00088',
+                    'member_number' => '0006',
                     'is_subscription' => true,
                 ]));
                 return back()->with('success', '¡Correo de prueba de Club Oro (con todos sus beneficios y multimedia) enviado con éxito a contacto@conejocantu.com!');

@@ -76,6 +76,7 @@ class WebhookController extends Controller
                         Mail::to($user->email)->send(new ThankYouMail([
                             'name' => $user->name,
                             'plan' => $planName,
+                            'member_number' => $subscription?->fresh()?->formatted_member_number ?? $user->formatted_member_number,
                             'is_subscription' => true,
                         ]));
                     } catch (\Exception $e) {
@@ -112,6 +113,7 @@ class WebhookController extends Controller
                         $mailData = [
                             'name' => $subscription?->user?->name ?? 'Amigo/a',
                             'plan' => $subscription?->plan_name ?? $description,
+                            'member_number' => $subscription?->fresh()?->formatted_member_number,
                             'is_subscription' => ! str_contains(strtolower($description), 'libre'),
                         ];
                         if ($subscription && ! $subscription->user_id) {

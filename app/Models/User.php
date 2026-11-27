@@ -16,6 +16,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'member_number',
         'name',
         'email',
         'password',
@@ -41,6 +42,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'member_number' => 'integer',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'birthdate' => 'date',
@@ -66,5 +68,15 @@ class User extends Authenticatable
 
         $sub = $this->subscription;
         return $sub && $sub->status === 'active';
+    }
+
+    public function getFormattedMemberNumberAttribute(): ?string
+    {
+        $number = $this->member_number ?? $this->subscription?->member_number;
+        if (!$number) {
+            return null;
+        }
+
+        return str_pad((string) $number, 4, '0', STR_PAD_LEFT);
     }
 }
