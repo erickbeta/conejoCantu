@@ -83,6 +83,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         
         // Cumpleaños
         Route::get('/birthdays', [BirthdayController::class, 'index'])->name('birthdays.index');
+
+        // Suscriptores
+        Route::get('/subscribers', [\App\Http\Controllers\Admin\SubscriberController::class, 'index'])->name('subscribers.index');
+        Route::patch('/subscribers/{subscription}/status', [\App\Http\Controllers\Admin\SubscriberController::class, 'updateStatus'])->name('subscribers.update-status');
+        Route::delete('/subscribers/{subscription}', [\App\Http\Controllers\Admin\SubscriberController::class, 'destroy'])->name('subscribers.destroy');
         
         // Rutas de Configuración del Sistema
         Route::get('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');

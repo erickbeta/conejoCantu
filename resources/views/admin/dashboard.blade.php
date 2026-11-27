@@ -55,9 +55,15 @@
         <div class="glass-panel" style="padding: 2rem;">
             <h2 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
                 <span style="color: var(--color-red); font-size: 1.5rem;">$</span> Suscriptores
+                @php
+                    $activeSubs = \App\Models\Subscription::where('status', 'active')->count();
+                @endphp
+                @if($activeSubs > 0)
+                    <span style="background: #22c55e; color: black; font-weight: 800; border-radius: 999px; padding: 2px 10px; font-size: 0.8rem; margin-left: 5px;">{{ $activeSubs }}</span>
+                @endif
             </h2>
             <p style="color: var(--color-gray); margin-bottom: 1.5rem;">Revisa quién te está apoyando a través de MercadoPago.</p>
-            <button class="btn">Ver Suscriptores</button>
+            <a href="{{ route('admin.subscribers.index') }}" class="btn" style="text-decoration: none;">Ver Suscriptores</a>
         </div>
 
         <div class="glass-panel" style="padding: 2rem;">
