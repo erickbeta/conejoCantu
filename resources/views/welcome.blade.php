@@ -640,6 +640,12 @@
                 <h2 class="text-5xl md:text-7xl font-racing tracking-wide text-white mb-4 uppercase italic">Conejo <span class="text-brand-red">Merch</span></h2>
                 <p class="text-gray-400 text-lg max-w-2xl mx-auto font-light">Vístete con los colores del equipo y apoya a Cristian en cada carrera.</p>
             </div>
+
+            @if(session('merch_success'))
+                <div class="max-w-3xl mx-auto mb-10 p-5 rounded-2xl bg-green-500/15 border border-green-500/40 text-green-300 text-center font-medium shadow-lg">
+                    ✅ {{ session('merch_success') }}
+                </div>
+            @endif
             
             @if(isset($merches) && $merches->count() > 0)
             <div class="flex flex-wrap justify-center gap-8">
@@ -674,33 +680,115 @@
         </div>
     </section>
 
-    <!-- Modal de Compra de Merch -->
-    <div id="merch-modal" class="fixed inset-0 hidden items-center justify-center opacity-0 transition-opacity duration-300 backdrop-blur-sm bg-black/80 z-[9999] px-4">
-        <div class="bg-brand-dark border border-white/10 rounded-2xl w-full max-w-lg transform scale-95 transition-transform duration-300 shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden flex flex-col">
+    <!-- Modal de Compra y Datos de Envío de Merch (Tipo Mercado Libre / Amazon) -->
+    <div id="merch-modal" class="fixed inset-0 hidden items-center justify-center opacity-0 transition-opacity duration-300 backdrop-blur-sm bg-black/85 z-[9999] p-4 overflow-y-auto">
+        <div class="bg-brand-dark border border-white/15 rounded-2xl w-full max-w-2xl transform scale-95 transition-transform duration-300 shadow-[0_0_60px_rgba(0,0,0,0.8)] relative overflow-hidden flex flex-col my-8 max-h-[92vh]">
             <!-- Header decorativo -->
-            <div class="h-2 w-full bg-gradient-to-r from-brand-red to-red-900"></div>
+            <div class="h-2 w-full bg-gradient-to-r from-brand-red to-red-900 shrink-0"></div>
             
-            <button onclick="closeMerchModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white bg-black/50 hover:bg-brand-red rounded-full w-8 h-8 flex items-center justify-center transition-all z-20">
+            <button type="button" onclick="closeMerchModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white bg-black/60 hover:bg-brand-red rounded-full w-9 h-9 flex items-center justify-center transition-all z-20 cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
             
-            <div class="p-8 text-center relative z-10 flex flex-col items-center">
-                <div id="merch-modal-image-container" class="w-48 h-48 mb-6 flex items-center justify-center">
-                    <img id="merch-modal-image" src="" alt="" class="w-full h-full object-contain drop-shadow-2xl">
+            <div class="p-6 md:p-8 overflow-y-auto relative z-10">
+                <!-- Resumen del Producto Seleccionado -->
+                <div class="flex flex-col sm:flex-row items-center gap-5 pb-6 mb-6 border-b border-white/10">
+                    <div id="merch-modal-image-container" class="w-28 h-28 bg-black/40 border border-white/10 rounded-xl p-2 flex items-center justify-center shrink-0">
+                        <img id="merch-modal-image" src="" alt="" class="w-full h-full object-contain drop-shadow-xl">
+                    </div>
+                    <div class="text-center sm:text-left">
+                        <span class="inline-block px-2.5 py-0.5 bg-brand-red/15 border border-brand-red/40 text-brand-red text-xs font-bold uppercase tracking-widest rounded-full mb-1">Tienda Oficial Conejo Cantú</span>
+                        <h3 id="merch-modal-title" class="text-2xl md:text-3xl font-racing uppercase tracking-wider text-white">Producto</h3>
+                        <div id="merch-modal-price" class="text-xl md:text-2xl text-brand-red font-bold mt-1">MXN $0.00</div>
+                    </div>
                 </div>
-                
-                <h3 id="merch-modal-title" class="text-3xl font-racing uppercase tracking-wider text-white mb-2">Producto</h3>
-                <div id="merch-modal-price" class="text-2xl text-brand-red font-bold mb-8">MXN $0.00</div>
-                
-                <form id="merch-checkout-form" method="POST" action="" class="w-full">
+
+                <!-- Formulario de Domicilio de Envío -->
+                <form id="merch-checkout-form" method="POST" action="" class="w-full space-y-4 text-left">
                     @csrf
-                    <button type="submit" class="w-full py-4 bg-[#009ee3] hover:bg-[#008acc] text-white font-racing uppercase tracking-widest rounded-xl transition-all shadow-[0_0_15px_rgba(0,158,227,0.4)] mb-4 flex items-center justify-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
-                        Comprar con Mercado Pago
-                    </button>
+
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-brand-red text-lg">📍</span>
+                        <div>
+                            <h4 class="text-lg font-racing uppercase tracking-wider text-white leading-none">¿A dónde enviamos tu pedido?</h4>
+                            <p class="text-xs text-gray-400">Ingresa los datos de tu domicilio para el envío por paquetería.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Nombre de quien recibe *</label>
+                            <input type="text" name="recipient_name" value="{{ auth()->user()->name ?? '' }}" required placeholder="Ej. Juan Pérez" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Teléfono de contacto *</label>
+                            <input type="tel" name="phone" required placeholder="Ej. 55 1234 5678" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Correo electrónico (para seguimiento) *</label>
+                            <input type="email" name="recipient_email" value="{{ auth()->user()->email ?? '' }}" required placeholder="ejemplo@correo.com" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Cant. *</label>
+                                <input type="number" name="quantity" min="1" max="20" value="1" required class="w-full bg-brand-black border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Talla</label>
+                                <input type="text" name="size_or_variant" placeholder="S/M/L/XL" class="w-full bg-brand-black border border-white/15 rounded-xl px-2.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Calle y Número (Ext. e Int.) *</label>
+                            <input type="text" name="street_address" required placeholder="Ej. Av. Reforma 250 Int. 4B" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Código Postal *</label>
+                            <input type="text" name="postal_code" required placeholder="Ej. 64000" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Colonia *</label>
+                            <input type="text" name="neighborhood" required placeholder="Ej. Centro" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Ciudad / Municipio *</label>
+                            <input type="text" name="city" required placeholder="Ej. Monterrey" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Estado *</label>
+                            <input type="text" name="state" required placeholder="Ej. Nuevo León" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Referencias del domicilio (Entre calles, color de fachada, indicaciones)</label>
+                        <input type="text" name="references" placeholder="Ej. Entre calle Juárez y Morelos, portón negro" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                    </div>
+
+                    <div class="pt-3 flex flex-col sm:flex-row gap-3">
+                        <button type="submit" class="flex-grow py-3.5 px-6 bg-[#009ee3] hover:bg-[#008acc] text-white font-racing text-xl uppercase tracking-widest rounded-xl transition-all shadow-[0_0_20px_rgba(0,158,227,0.4)] flex items-center justify-center gap-2 cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+                            Confirmar Dirección y Pagar con Mercado Pago
+                        </button>
+                        <button type="button" onclick="closeMerchModal()" class="py-3.5 px-6 bg-white/5 hover:bg-white/10 text-gray-300 font-racing uppercase tracking-widest rounded-xl transition-all border border-white/10 text-base cursor-pointer">
+                            Cancelar
+                        </button>
+                    </div>
                 </form>
-                
-                <button onclick="closeMerchModal()" class="w-full py-3 bg-white/5 hover:bg-white/10 text-white font-racing uppercase tracking-widest rounded-xl transition-all border border-white/5 text-sm">Volver</button>
             </div>
         </div>
     </div>
@@ -730,28 +818,17 @@ Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, s
 
 Únete a Conejo Club. Sé parte de esta historia. ¡Vamos juntos a la Fórmula 1!')) !!}</p>
                         
+                        @php
+                            $oroBenefitsRaw = $settings['club_oro_benefits']->value ?? "Video de bienvenida\n# de Socio Conejo Club\nCredencial lista para que tu la imprimas\nDiploma digital de miembro oficial\nContenido como fotos, videos y noticias.";
+                            $oroBenefits = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $oroBenefitsRaw))));
+                        @endphp
                         <ul class="space-y-4 mb-8 text-sm text-gray-300">
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Video de bienvenida
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                # de Socio Conejo Club
-                            </li>
-                             <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Credencial lista para que tu la imprimas
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Diploma digital de miembro oficial
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Contenido como fotos, videos y noticias.
-                            </li>
-                         
+                            @foreach($oroBenefits as $benefit)
+                                <li class="flex items-start gap-3">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
+                                    {{ $benefit }}
+                                </li>
+                            @endforeach
                         </ul>
                         
                         <a href="{{ route('subscribe', ['plan' => 'oro']) }}" class="block text-center w-full bg-white/5 border border-yellow-500/50 text-yellow-500 font-racing text-xl uppercase py-3 transition-colors hover:bg-yellow-500 hover:text-black rounded-xl">Unirse a Oro</a>
@@ -775,50 +852,17 @@ Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, s
 Únete a Conejo Club. Sé parte de esta historia. ¡Vamos juntos a la Fórmula 1!')) !!}</p>
                         
                         
+                        @php
+                            $titanioBenefitsRaw = $settings['club_titanio_benefits']->value ?? "Video de bienvenida\n# De Socio Conejo Club\nCredencial lista para que tu la imprimas\nDiploma digital de miembro oficial\nContenido exclusivo de fotos, videos y noticias.\nUn conejo kit al cumplir 1 año con envio gratis en México (Costo adicional envio a otros países).\nAcceso a evento exclusivo Anual de Socios\nDescuentos exclusivos en Conejo Merch del 2x1 y 3x2\n¡Video personalizado de cumpleaños!\nParticipación sorteo anual Conejo Merch firmada (entrega gratis en México, otros países pagando envio)";
+                            $titanioBenefits = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $titanioBenefitsRaw))));
+                        @endphp
                         <ul class="space-y-4 mb-8 text-sm text-gray-300">
-
-                        <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Video de bienvenida
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                # De Socio Conejo Club
-                            </li>
-                             <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Credencial lista para que tu la imprimas
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Diploma digital de miembro oficial
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Contenido exclusivo de fotos, videos y noticias.
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-1.5 flex-shrink-0"></div>
-                                Un conejo kit al cumplir 1 año con envio gratis en México (Costo adicional envio a otros países).
-                            </li>
-                            
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-1.5 flex-shrink-0"></div>
-                                Acceso a evento exclusivo Anual de Socios
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-1.5 flex-shrink-0"></div>
-                                Descuentos exclusivos en Conejo Merch del 2x1 y 3x2
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-1.5 flex-shrink-0"></div>
-                                ¡Video personalizado de cumpleaños!
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-1.5 flex-shrink-0"></div>
-                                Participación sorteo anual Conejo Merch firmada (entrega gratis en México, otros países pagando envio)
-                            </li>
-                            
+                            @foreach($titanioBenefits as $idx => $benefit)
+                                <li class="flex items-start gap-3">
+                                    <div class="w-1.5 h-1.5 rounded-full {{ $idx < 5 ? 'bg-yellow-500' : 'bg-gray-400' }} mt-1.5 flex-shrink-0"></div>
+                                    {{ $benefit }}
+                                </li>
+                            @endforeach
                         </ul>
                         <a href="{{ route('subscribe', ['plan' => 'titanio']) }}" class="block text-center w-full bg-gray-300 text-brand-black font-racing text-xl uppercase py-3 transition-colors hover:bg-white rounded-xl shadow-[0_0_15px_rgba(156,163,175,0.4)]">Unirse a Titanio</a>
                     </div>
@@ -838,76 +882,49 @@ Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, s
 
 Únete a Conejo Club. Sé parte de esta historia. ¡Vamos juntos a la Fórmula 1!')) !!}</p>
                         
+                        @php
+                            $eliteBenefitsRaw = $settings['club_elite_benefits']->value ?? "Video de bienvenida\n# De Socio Conejo Club\nCredencial lista para que tu la imprimas\nDiploma digital de miembro oficial\nContenido exclusivo de fotos, videos y noticias.\nUn conejo kit al cumplir 1 año con envio gratis en México (Costo adicional envio a otros países).\nAcceso a evento exclusivo Anual de Socios\nDescuentos exclusivos en Conejo Merch 25% al 50% + 2x1 y 3x2\n¡Video personalizado de cumpleaños!\nParticipación sorteo anual Conejo Merch firmada (entrega gratis en México, otros países pagando envio)\nSi lo deseas y si lo solicitas estoy más que agradecido y después de 6 meses puedo apoyar a tu empresa con:\n▸ Un par de historias para tus redes sociales\n▸ Tu nombre en el auto del conejo\n▸ Videollamada personal (opcional)\n▸ Conejo Kit VIP de regalo (entrega gratis en México, otros países pagando envío)";
+                            $eliteLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $eliteBenefitsRaw))));
+                            $eliteItems = [];
+                            foreach ($eliteLines as $line) {
+                                if (preg_match('/^(?:▸|-|\*)\s*(.+)$/u', $line, $m)) {
+                                    if (!empty($eliteItems)) {
+                                        $eliteItems[count($eliteItems) - 1]['subs'][] = $m[1];
+                                    } else {
+                                        $eliteItems[] = ['text' => $m[1], 'subs' => []];
+                                    }
+                                } else {
+                                    $eliteItems[] = ['text' => $line, 'subs' => []];
+                                }
+                            }
+                        @endphp
                         <ul class="space-y-4 mb-8 text-sm text-gray-300">
-
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Video de bienvenida
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                # De Socio Conejo Club
-                            </li>
-                             <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Credencial lista para que tu la imprimas
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Diploma digital de miembro oficial
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></div>
-                                Contenido exclusivo de fotos, videos y noticias.
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-1.5 flex-shrink-0"></div>
-                                Un conejo kit al cumplir 1 año con envio gratis en México (Costo adicional envio a otros países).
-                            </li>
-                            
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-1.5 flex-shrink-0"></div>
-                                Acceso a evento exclusivo Anual de Socios
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-1.5 flex-shrink-0"></div>
-                                Descuentos exclusivos en Conejo Merch 25% al 50% + 2x1 y 3x2
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-1.5 flex-shrink-0"></div>
-                                ¡Video personalizado de cumpleaños!
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <div class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-1.5 flex-shrink-0"></div>
-                                Participación sorteo anual Conejo Merch firmada (entrega gratis en México, otros países pagando envio)
-                            </li>
-
-                            <li class="flex flex-col gap-2">
-                                <div class="flex items-start gap-3">
-                                    <div class="w-1.5 h-1.5 rounded-full bg-brand-red mt-1.5 flex-shrink-0"></div>
-                                    <span>Si lo deseas y si lo solicitas estoy más que agradecido y después de 6 meses puedo apoyar a tu empresa con:</span>
-                                </div>
-                                <ul class="ml-6 space-y-2 border-l border-brand-red/30 pl-4 text-gray-400">
-                                    <li class="flex items-start gap-2.5">
-                                        <span class="text-brand-red text-xs leading-none mt-1 flex-shrink-0">▸</span>
-                                        <span>Un par de historias para tus redes sociales</span>
+                            @foreach($eliteItems as $idx => $item)
+                                @php
+                                    $dotColor = $idx < 5 ? 'bg-yellow-500' : ($idx < 10 ? 'bg-gray-400' : 'bg-brand-red');
+                                @endphp
+                                @if(!empty($item['subs']))
+                                    <li class="flex flex-col gap-2">
+                                        <div class="flex items-start gap-3">
+                                            <div class="w-1.5 h-1.5 rounded-full {{ $dotColor }} mt-1.5 flex-shrink-0"></div>
+                                            <span>{{ $item['text'] }}</span>
+                                        </div>
+                                        <ul class="ml-6 space-y-2 border-l border-brand-red/30 pl-4 text-gray-400">
+                                            @foreach($item['subs'] as $sub)
+                                                <li class="flex items-start gap-2.5">
+                                                    <span class="text-brand-red text-xs leading-none mt-1 flex-shrink-0">▸</span>
+                                                    <span>{{ $sub }}</span>
+                                                </li>
+                                            @endforeach
+                                        </ul>
                                     </li>
-                                    <li class="flex items-start gap-2.5">
-                                        <span class="text-brand-red text-xs leading-none mt-1 flex-shrink-0">▸</span>
-                                        <span>Tu nombre en el auto del conejo</span>
+                                @else
+                                    <li class="flex items-start gap-3">
+                                        <div class="w-1.5 h-1.5 rounded-full {{ $dotColor }} mt-1.5 flex-shrink-0"></div>
+                                        {{ $item['text'] }}
                                     </li>
-                                    <li class="flex items-start gap-2.5">
-                                        <span class="text-brand-red text-xs leading-none mt-1 flex-shrink-0">▸</span>
-                                        <span>Videollamada personal (opcional)</span>
-                                    </li>
-                                    <li class="flex items-start gap-2.5">
-                                        <span class="text-brand-red text-xs leading-none mt-1 flex-shrink-0">▸</span>
-                                        <span>Conejo Kit VIP de regalo (entrega gratis en México, otros países pagando envío)</span>
-                                    </li>
-                                </ul>
-                            </li>
-                          
-                            
+                                @endif
+                            @endforeach
                         </ul>
                         
                         <a href="{{ route('subscribe', ['plan' => 'elite']) }}" class="block text-center w-full bg-brand-red text-white font-racing text-xl uppercase py-3 transition-colors hover:bg-red-700 rounded-xl shadow-[0_0_15px_rgba(230,32,32,0.4)]">Unirse a Elite</a>

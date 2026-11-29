@@ -17,12 +17,15 @@
 </header>
 
 <div class="container">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 2rem;">
         <div>
             <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Merchandising</h1>
             <p style="color: var(--color-gray);">Administra los productos de tu tienda.</p>
         </div>
-        <a href="{{ route('admin.merch.create') }}" class="btn">Añadir Producto</a>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{{ route('admin.merch-orders.index') }}" class="btn" style="text-decoration: none; background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border);">📦 Ver Pedidos y Direcciones de Envío</a>
+            <a href="{{ route('admin.merch.create') }}" class="btn" style="text-decoration: none;">+ Añadir Producto</a>
+        </div>
     </div>
 
     @if(session('success'))

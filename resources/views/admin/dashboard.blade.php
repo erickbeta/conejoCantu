@@ -55,9 +55,18 @@
         <div class="glass-panel" style="padding: 2rem;">
             <h2 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
                 <span style="color: var(--color-red); font-size: 1.5rem;">🛍</span> Merchandising
+                @php
+                    $pendingMerchShipments = \App\Models\MerchOrder::where('payment_status', 'paid')->where('shipping_status', 'pending')->count();
+                @endphp
+                @if($pendingMerchShipments > 0)
+                    <span style="background: #facc15; color: black; font-weight: 800; border-radius: 999px; padding: 2px 10px; font-size: 0.75rem; margin-left: 5px;">{{ $pendingMerchShipments }} por enviar</span>
+                @endif
             </h2>
-            <p style="color: var(--color-gray); margin-bottom: 1.5rem;">Sube y administra los artículos de tu tienda oficial de merch.</p>
-            <a href="{{ route('admin.merch.index') }}" class="btn" style="text-decoration: none;">Gestionar Merch</a>
+            <p style="color: var(--color-gray); margin-bottom: 1.5rem;">Sube artículos a tu tienda oficial y consulta las direcciones de envío de tus pedidos.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+                <a href="{{ route('admin.merch.index') }}" class="btn" style="text-decoration: none; flex: 1;">Productos</a>
+                <a href="{{ route('admin.merch-orders.index') }}" class="btn" style="text-decoration: none; flex: 1; background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border);">📦 Pedidos y Envíos</a>
+            </div>
         </div>
 
         <div class="glass-panel" style="padding: 2rem;">

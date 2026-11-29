@@ -84,7 +84,7 @@
 
                 <!-- Columna Derecha -->
                 <div>
-                    <h2 style="margin-bottom: 1.5rem; color: var(--color-red); font-size: 1.3rem;">Precios del Conejo Club</h2>
+                    <h2 style="margin-bottom: 1.5rem; color: var(--color-red); font-size: 1.3rem;">Precios y Beneficios del Conejo Club</h2>
                     
                     <div class="form-group">
                         <label>{{ $settings['club_oro_price']->description ?? 'Precio del Club Oro (MXN)' }}</label>
@@ -98,6 +98,11 @@
 Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, serás parte de este gran proyecto.
 
 Únete a Conejo Club. Sé parte de esta historia. ¡Vamos juntos a la Fórmula 1!' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Beneficios de Club Oro (Escribe 1 beneficio por línea)</label>
+                        <textarea name="club_oro_benefits" rows="6" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(234, 179, 8, 0.35); border-radius: 8px; color: white;" required>{{ $settings['club_oro_benefits']->value ?? "Video de bienvenida\n# de Socio Conejo Club\nCredencial lista para que tu la imprimas\nDiploma digital de miembro oficial\nContenido como fotos, videos y noticias." }}</textarea>
                     </div>
                     
                     <div class="form-group">
@@ -113,6 +118,11 @@ Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, s
 
 Únete a Conejo Club. Sé parte de esta historia. ¡Vamos juntos a la Fórmula 1!' }}</textarea>
                     </div>
+
+                    <div class="form-group">
+                        <label>Beneficios de Club Titanio (Escribe 1 beneficio por línea)</label>
+                        <textarea name="club_titanio_benefits" rows="10" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(156, 163, 175, 0.35); border-radius: 8px; color: white;" required>{{ $settings['club_titanio_benefits']->value ?? "Video de bienvenida\n# De Socio Conejo Club\nCredencial lista para que tu la imprimas\nDiploma digital de miembro oficial\nContenido exclusivo de fotos, videos y noticias.\nUn conejo kit al cumplir 1 año con envio gratis en México (Costo adicional envio a otros países).\nAcceso a evento exclusivo Anual de Socios\nDescuentos exclusivos en Conejo Merch del 2x1 y 3x2\n¡Video personalizado de cumpleaños!\nParticipación sorteo anual Conejo Merch firmada (entrega gratis en México, otros países pagando envio)" }}</textarea>
+                    </div>
                     
                     <div class="form-group">
                         <label>{{ $settings['club_elite_price']->description ?? 'Precio del Club Élite (MXN)' }}</label>
@@ -126,6 +136,12 @@ Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, s
 Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, serás parte de este gran proyecto. ¡TENDRÁS TU NOMBRE EN MI AUTO!
 
 Únete a Conejo Club. Sé parte de esta historia. ¡Vamos juntos a la Fórmula 1!' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Beneficios de Club Élite (1 por línea; inicia con ▸ o - para sub-puntos)</label>
+                        <textarea name="club_elite_benefits" rows="15" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(230, 32, 32, 0.4); border-radius: 8px; color: white;" required>{{ $settings['club_elite_benefits']->value ?? "Video de bienvenida\n# De Socio Conejo Club\nCredencial lista para que tu la imprimas\nDiploma digital de miembro oficial\nContenido exclusivo de fotos, videos y noticias.\nUn conejo kit al cumplir 1 año con envio gratis en México (Costo adicional envio a otros países).\nAcceso a evento exclusivo Anual de Socios\nDescuentos exclusivos en Conejo Merch 25% al 50% + 2x1 y 3x2\n¡Video personalizado de cumpleaños!\nParticipación sorteo anual Conejo Merch firmada (entrega gratis en México, otros países pagando envio)\nSi lo deseas y si lo solicitas estoy más que agradecido y después de 6 meses puedo apoyar a tu empresa con:\n▸ Un par de historias para tus redes sociales\n▸ Tu nombre en el auto del conejo\n▸ Videollamada personal (opcional)\n▸ Conejo Kit VIP de regalo (entrega gratis en México, otros países pagando envío)" }}</textarea>
+                        <small style="color: var(--color-gray); display: block; margin-top: 4px;">Las líneas que inicien con <code>▸</code> o <code>-</code> se mostrarán como sub-lista indentada.</small>
                     </div>
                     
                     <h2 style="margin-top: 3rem; margin-bottom: 1.5rem; color: var(--color-red); font-size: 1.3rem;">Suscripciones Adicionales</h2>

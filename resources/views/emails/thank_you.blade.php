@@ -64,6 +64,27 @@
                 </div>
             @endif
 
+            <!-- Diploma Oficial de Reconocimiento Personalizado -->
+            @if(!empty($diploma) && (!empty($diploma['svg_url']) || !empty($diploma['pptx_url'])))
+                <div class="box" style="border-color: #E1AB39; background-color: #16161a;">
+                    <div class="box-title" style="border-left-color: #E1AB39;">📜 Tu Diploma Digital de Miembro Oficial Conejo Club</div>
+                    <p style="font-size: 14px; color: #d1d5db; margin-top: 0;">
+                        Hemos personalizado automáticamente tu <strong>Diploma Oficial de Reconocimiento</strong> otorgado a <strong style="color: #facc15;">{{ mb_strtoupper($data['name'] ?? 'Miembro Conejo Club') }}</strong>.
+                    </p>
+                    <p style="font-size: 13px; color: #9ca3af;">
+                        Lo encontrarás adjunto en este correo y también puedes abrirlo o descargarlo directamente aquí:
+                    </p>
+                    <div style="margin-top: 12px;">
+                        @if(!empty($diploma['pptx_url']))
+                            <a href="{{ $diploma['pptx_url'] }}" target="_blank" class="btn-sm" style="background-color: #A27430; margin-right: 8px;">⬇ Descargar Diploma (.PPTX)</a>
+                        @endif
+                        @if(!empty($diploma['svg_url']))
+                            <a href="{{ $diploma['svg_url'] }}" target="_blank" class="btn-sm" style="background-color: #262262; border: 1px solid #E1AB39;">📜 Ver Diploma en Alta Resolución</a>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             <!-- Credencial Personalizada Club Elite -->
             @if(!empty($credential) && (!empty($credential['svg_url']) || !empty($credential['pptx_url']) || !empty($credential['png_url'])))
                 <div class="box" style="border-color: #e62020; background-color: #16161a;">

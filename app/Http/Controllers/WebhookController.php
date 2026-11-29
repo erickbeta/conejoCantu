@@ -42,6 +42,18 @@ class WebhookController extends Controller
                 if (str_contains(strtolower($reason), 'diamante')) $planName = 'Club Diamante';
 
                 $subscription = null;
+                if ($externalRef && str_starts_with($externalRef, 'MERCH_ORDER_')) {
+                    $orderToken = substr($externalRef, strlen('MERCH_ORDER_'));
+                    $merchOrder = \App\Models\MerchOrder::where('order_token', $orderToken)->first();
+                    if ($merchOrder && $status === 'approved') {
+                        $merchOrder->update([
+                            'payment_status' => 'paid',
+                            'mercadopago_id' => (string) $id,
+                        ]);
+                    }
+                    return response()->json(['status' => 'success']);
+                }
+
                 if ($externalRef) {
                     $subscription = Subscription::where('claim_token', $externalRef)->first();
                 }
@@ -95,6 +107,18 @@ class WebhookController extends Controller
                 $externalRef = $data['external_reference'] ?? null;
 
                 $subscription = null;
+                if ($externalRef && str_starts_with($externalRef, 'MERCH_ORDER_')) {
+                    $orderToken = substr($externalRef, strlen('MERCH_ORDER_'));
+                    $merchOrder = \App\Models\MerchOrder::where('order_token', $orderToken)->first();
+                    if ($merchOrder && $status === 'approved') {
+                        $merchOrder->update([
+                            'payment_status' => 'paid',
+                            'mercadopago_id' => (string) $id,
+                        ]);
+                    }
+                    return response()->json(['status' => 'success']);
+                }
+
                 if ($externalRef) {
                     $subscription = Subscription::where('claim_token', $externalRef)->first();
                 }

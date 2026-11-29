@@ -127,4 +127,20 @@ class SubscriberController extends Controller
 
         return back()->with('error', 'No se pudo generar la credencial.');
     }
+
+    public function downloadDiploma(Subscription $subscription)
+    {
+        $service = new \App\Services\DiplomaGeneratorService();
+        $diploma = $service->generateForSubscription($subscription);
+
+        if (!empty($diploma['pptx_path']) && \Illuminate\Support\Facades\Storage::disk('public')->exists($diploma['pptx_path'])) {
+            $num = $subscription->formatted_member_number ?? '0006';
+            return \Illuminate\Support\Facades\Storage::disk('public')->download(
+                $diploma['pptx_path'],
+                "Diploma-Conejo-Club-{$num}.pptx"
+            );
+        }
+
+        return back()->with('error', 'No se pudo generar el diploma.');
+    }
 }

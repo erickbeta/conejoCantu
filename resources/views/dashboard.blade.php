@@ -95,10 +95,78 @@
                     <div class="glass-panel p-6 md:col-span-2 flex flex-col justify-center">
                         <h4 class="text-2xl font-racing text-white uppercase tracking-wide mb-2">Tu Contenido Exclusivo</h4>
                         <p class="text-sm text-gray-400">
-                            Aquí tienes acceso directo a los videos, galería de fotos, documentos descargables y noticias exclusivas incluidas en tu nivel de suscripción <strong class="text-white">{{ $userPlan }}</strong>.
+                            Aquí tienes acceso directo a tu diploma oficial personalizado, videos, galería de fotos, documentos descargables y noticias exclusivas incluidas en tu nivel de suscripción <strong class="text-white">{{ $userPlan }}</strong>.
                         </p>
                     </div>
                 </div>
+
+                @if(!empty($diploma) && !empty($diploma['svg_url']))
+                    @php
+                        $dipMemberNumber = $user->formatted_member_number ?? ($user->isAdmin() ? '0088' : '0006');
+                    @endphp
+                    <div class="glass-panel p-6 md:p-8 border border-yellow-500/40">
+                        <div class="flex flex-col lg:flex-row items-center gap-8">
+                            <div class="w-full lg:w-3/5">
+                                <div class="rounded-xl overflow-hidden border border-yellow-500/30 shadow-2xl bg-[#262262]">
+                                    <img id="member-diploma-img" src="{{ $diploma['svg_url'] }}?v={{ time() }}" alt="Diploma Oficial Conejo Club" class="w-full h-auto block" crossorigin="anonymous">
+                                </div>
+                            </div>
+                            <div class="w-full lg:w-2/5 flex flex-col justify-center space-y-4">
+                                <div class="inline-block w-fit px-3 py-1 bg-yellow-500/20 border border-yellow-500 text-yellow-400 text-xs font-bold uppercase tracking-widest rounded-full">
+                                    Reconocimiento Oficial Personalizado
+                                </div>
+                                <h3 class="text-3xl font-racing uppercase text-white tracking-wide">
+                                    Diploma <span class="text-yellow-400">Conejo Club</span>
+                                </h3>
+                                <p class="text-sm text-gray-300 leading-relaxed">
+                                    Tu diploma oficial de miembro otorgado a <strong class="text-white">{{ $user->name }}</strong> ha sido generado automáticamente con tu nombre y está listo para descargar o imprimir.
+                                </p>
+                                <div class="flex flex-col sm:flex-row lg:flex-col gap-3 pt-2">
+                                    <button type="button" onclick="downloadDiplomaPng('{{ $dipMemberNumber }}')" class="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-racing uppercase tracking-wider text-lg py-3 px-6 rounded-xl transition-all shadow-[0_0_20px_rgba(234,179,8,0.35)] text-center cursor-pointer">
+                                        ⬇ Descargar Diploma en Imagen (PNG)
+                                    </button>
+                                    <button type="button" onclick="printDiploma()" class="w-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-racing uppercase tracking-wider text-lg py-2.5 px-6 rounded-xl transition-all text-center cursor-pointer">
+                                        🖨 Imprimir Diploma Ahora
+                                    </button>
+                                    @if(!empty($diploma['pptx_url']))
+                                        <a href="{{ $diploma['pptx_url'] }}" download="Diploma-Conejo-Club-{{ $dipMemberNumber }}.pptx" class="w-full bg-transparent hover:bg-white/5 border border-white/15 text-gray-300 font-racing uppercase tracking-wider text-base py-2.5 px-6 rounded-xl transition-all text-center block">
+                                            ⬇ Descargar Documento Editable (.PPTX)
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        function downloadDiplomaPng(memberNumber) {
+                            const img = document.getElementById('member-diploma-img');
+                            if (!img) return;
+                            const canvas = document.createElement('canvas');
+                            canvas.width = 1415;
+                            canvas.height = 1000;
+                            const ctx = canvas.getContext('2d');
+                            const tempImg = new Image();
+                            tempImg.crossOrigin = 'anonymous';
+                            tempImg.onload = function () {
+                                ctx.drawImage(tempImg, 0, 0, 1415, 1000);
+                                const link = document.createElement('a');
+                                link.download = 'Diploma-Conejo-Club-' + memberNumber + '.png';
+                                link.href = canvas.toDataURL('image/png');
+                                link.click();
+                            };
+                            tempImg.src = img.src;
+                        }
+
+                        function printDiploma() {
+                            const img = document.getElementById('member-diploma-img');
+                            if (!img) return;
+                            const win = window.open('', '_blank');
+                            win.document.write('<html><head><title>Imprimir Diploma Conejo Club</title><style>body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#262262;}img{max-width:100%;height:auto;}</style></head><body><img src="' + img.src + '" onload="window.print();"/></body></html>');
+                            win.document.close();
+                        }
+                    </script>
+                @endif
 
                 @if(!empty($credential) && !empty($credential['svg_url']))
                     @php

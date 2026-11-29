@@ -39,8 +39,9 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
     return view('welcome', compact('biography', 'sections', 'partners', 'settings', 'merches', 'featuredRace', 'unclaimedSubscription'));
 });
 
-// Checkout de Merch (Mercado Pago)
+// Checkout y Retorno de Pago de Merch (Mercado Pago)
 Route::post('/merch/{merch}/checkout', [\App\Http\Controllers\MerchCheckoutController::class, 'checkout'])->name('merch.checkout');
+Route::get('/merch/payment/callback', [\App\Http\Controllers\MerchCheckoutController::class, 'handleCallback'])->name('merch.callback');
 
 // Rutas de Ayuda/Técnicas
 Route::get('/crear-symlink', function () {
@@ -87,6 +88,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Suscriptores
         Route::get('/subscribers', [\App\Http\Controllers\Admin\SubscriberController::class, 'index'])->name('subscribers.index');
         Route::get('/subscribers/{subscription}/credential', [\App\Http\Controllers\Admin\SubscriberController::class, 'downloadCredential'])->name('subscribers.credential');
+        Route::get('/subscribers/{subscription}/diploma', [\App\Http\Controllers\Admin\SubscriberController::class, 'downloadDiploma'])->name('subscribers.diploma');
         Route::patch('/subscribers/{subscription}/status', [\App\Http\Controllers\Admin\SubscriberController::class, 'updateStatus'])->name('subscribers.update-status');
         Route::delete('/subscribers/{subscription}', [\App\Http\Controllers\Admin\SubscriberController::class, 'destroy'])->name('subscribers.destroy');
 
@@ -98,8 +100,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
         Route::post('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
 
-        // Rutas de Merch
+        // Rutas de Merch y Pedidos/Envíos de Merch
         Route::resource('/merch', \App\Http\Controllers\Admin\MerchController::class)->except(['show']);
+        Route::get('/merch-orders', [\App\Http\Controllers\Admin\MerchOrderController::class, 'index'])->name('merch-orders.index');
+        Route::patch('/merch-orders/{order}/shipping', [\App\Http\Controllers\Admin\MerchOrderController::class, 'updateShipping'])->name('merch-orders.update-shipping');
+        Route::delete('/merch-orders/{order}', [\App\Http\Controllers\Admin\MerchOrderController::class, 'destroy'])->name('merch-orders.destroy');
 
         // Rutas de Contacto
         Route::resource('/contacts', \App\Http\Controllers\Admin\ContactMessageController::class)->only(['index', 'show', 'destroy']);
@@ -141,10 +146,12 @@ Route::get('/dashboard', function () {
     $user = auth()->user();
     $mediaItems = collect();
     $credential = null;
+    $diploma = null;
 
     if ($user && $user->hasActiveSubscription()) {
         $planName = $user->subscription?->plan_name;
         $isAdmin = $user->isAdmin();
+        $memberNum = $user->formatted_member_number ?? ($isAdmin ? '0088' : '0006');
 
         $mediaItems = \App\Models\SubscriptionMedia::where('is_active', true)
             ->orderBy('sort_order', 'asc')
@@ -152,8 +159,9 @@ Route::get('/dashboard', function () {
             ->get()
             ->filter(fn (\App\Models\SubscriptionMedia $item) => $item->isVisibleForPlan($planName, $isAdmin));
 
+        $diploma = (new \App\Services\DiplomaGeneratorService())->generate($user->name, $memberNum);
+
         if ($isAdmin || \App\Services\CredentialGeneratorService::isElitePlan($planName)) {
-            $memberNum = $user->formatted_member_number ?? ($isAdmin ? '0088' : '0006');
             $credential = (new \App\Services\CredentialGeneratorService())->generate(
                 $user->name,
                 $memberNum,
@@ -162,7 +170,7 @@ Route::get('/dashboard', function () {
         }
     }
 
-    return view('dashboard', compact('mediaItems', 'credential'));
+    return view('dashboard', compact('mediaItems', 'credential', 'diploma'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\SubscriptionMedia;
 use App\Services\CredentialGeneratorService;
+use App\Services\DiplomaGeneratorService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
@@ -20,6 +21,7 @@ class ThankYouMail extends Mailable
     public array $benefits;
     public $mediaItems;
     public ?array $credential = null;
+    public ?array $diploma = null;
 
     /**
      * Create a new message instance.
@@ -31,12 +33,22 @@ class ThankYouMail extends Mailable
 
         $this->benefits = self::getBenefitsForPlan($plan);
 
-        // Si la suscripción es Club Elite, generar automáticamente su credencial personalizada
+        $memberName = $data['name'] ?? 'MIEMBRO CONEJO CLUB';
+        $memberNumber = (string) ($data['member_number'] ?? '0006');
+
+        // Generar automáticamente el Diploma Oficial personalizado para cada suscriptor
+        if (empty($data['is_new_media_notification'])) {
+            try {
+                $this->diploma = (new DiplomaGeneratorService())->generate($memberName, $memberNumber);
+            } catch (\Throwable $e) {
+                $this->diploma = null;
+            }
+        }
+
+        // Si la suscripción es Club Elite (o correo de prueba), generar automáticamente su credencial personalizada
         if (CredentialGeneratorService::isElitePlan($plan) || !empty($data['include_credential'])) {
             try {
-                $memberName = $data['name'] ?? 'MIEMBRO CLUB ELITE';
-                $memberNumber = $data['member_number'] ?? '0006';
-                $this->credential = (new CredentialGeneratorService())->generate($memberName, (string) $memberNumber, 'CLUB  ELITE');
+                $this->credential = (new CredentialGeneratorService())->generate($memberName, $memberNumber, 'CLUB  ELITE');
             } catch (\Throwable $e) {
                 $this->credential = null;
             }
@@ -65,6 +77,29 @@ class ThankYouMail extends Mailable
     public static function getBenefitsForPlan(string $plan): array
     {
         $normalized = strtolower($plan);
+        $settingKey = null;
+
+        if (str_contains($normalized, 'elite')) {
+            $settingKey = 'club_elite_benefits';
+        } elseif (str_contains($normalized, 'titanio')) {
+            $settingKey = 'club_titanio_benefits';
+        } elseif (str_contains($normalized, 'oro')) {
+            $settingKey = 'club_oro_benefits';
+        }
+
+        if ($settingKey) {
+            try {
+                $customBenefits = \App\Models\Setting::where('key', $settingKey)->value('value');
+                if ($customBenefits && trim($customBenefits) !== '') {
+                    $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $customBenefits))));
+                    if (!empty($lines)) {
+                        return $lines;
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Usar valores por defecto si no hay conexión o configuración personalizada
+            }
+        }
 
         if (str_contains($normalized, 'elite')) {
             return [
@@ -152,6 +187,20 @@ class ThankYouMail extends Mailable
     public function attachments(): array
     {
         $attachments = [];
+
+        // Adjuntar Diploma Oficial de Reconocimiento personalizado
+        if (!empty($this->diploma)) {
+            $memberNumber = $this->data['member_number'] ?? '0006';
+            if (!empty($this->diploma['pptx_path']) && Storage::disk('public')->exists($this->diploma['pptx_path'])) {
+                $attachments[] = Attachment::fromPath(Storage::disk('public')->path($this->diploma['pptx_path']))
+                    ->as("Diploma-Conejo-Club-{$memberNumber}.pptx");
+            }
+            if (!empty($this->diploma['svg_path']) && Storage::disk('public')->exists($this->diploma['svg_path'])) {
+                $attachments[] = Attachment::fromPath(Storage::disk('public')->path($this->diploma['svg_path']))
+                    ->as("Diploma-Conejo-Club-{$memberNumber}.svg")
+                    ->withMime('image/svg+xml');
+            }
+        }
 
         // Adjuntar credencial personalizada si se generó para Club Elite (o en correo de prueba)
         if (!empty($this->credential)) {
