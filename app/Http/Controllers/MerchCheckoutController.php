@@ -9,48 +9,115 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class MerchCheckoutController extends Controller
 {
-    public function checkout(Request $request, Merch $merch)
-    {
-        if ($merch->is_sold_out) {
-            return redirect('/#merch')->with('error', 'Lo sentimos, este artículo se encuentra agotado temporalmente.');
-        }
+    public const MEXICAN_STATES = [
+        'Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas',
+        'Chihuahua', 'Ciudad de México', 'Coahuila', 'Colima', 'Durango',
+        'Estado de México', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco',
+        'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca',
+        'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa',
+        'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz',
+        'Yucatán', 'Zacatecas',
+    ];
 
+    /**
+     * Checkout del Carrito de Merch (cobra 1 solo envío para toda la partida de artículos).
+     */
+    public function checkoutCart(Request $request)
+    {
         $validated = $request->validate([
+            'items' => 'required|array|min:1',
+            'items.*.id' => 'required|integer|exists:merches,id',
+            'items.*.quantity' => 'required|integer|min:1|max:20',
             'recipient_name' => 'required|string|max:255',
             'recipient_email' => 'required|email|max:255',
             'phone' => 'required|string|max:35',
             'street_address' => 'required|string|max:255',
             'neighborhood' => 'required|string|max:180',
-            'postal_code' => 'required|string|max:20',
+            'postal_code' => ['required', 'regex:/^[0-9]{5}$/'],
             'city' => 'required|string|max:150',
-            'state' => 'required|string|max:150',
-            'quantity' => 'nullable|integer|min:1|max:20',
+            'state' => ['required', 'string', Rule::in(self::MEXICAN_STATES)],
             'references' => 'nullable|string|max:500',
         ]);
 
-        $user = Auth::user();
         $token = env('MERCADOPAGO_ACCESS_TOKEN');
-
         if (!$token) {
             return redirect('/#merch')->with('error', 'Error de configuración: Faltan credenciales de pago.');
         }
 
-        $quantity = (int) ($validated['quantity'] ?? 1);
-        $unitPrice = (float) $merch->price;
+        $merchIds = collect($validated['items'])->pluck('id')->unique()->all();
+        $merchesById = Merch::whereIn('id', $merchIds)->get()->keyBy('id');
+
+        $orderItems = [];
+        $mpItems = [];
+        $summaryParts = [];
+        $subtotal = 0.0;
+        $totalQuantity = 0;
+        $firstMerchId = null;
+
+        foreach ($validated['items'] as $cartRow) {
+            $merch = $merchesById->get((int) $cartRow['id']);
+            if (!$merch || !$merch->is_active) {
+                return redirect('/#merch')->with('error', 'Uno de los artículos seleccionados ya no está disponible.');
+            }
+            if ($merch->is_sold_out) {
+                return redirect('/#merch')->with('error', "Lo sentimos, el artículo '{$merch->title}' se encuentra agotado.");
+            }
+
+            $qty = (int) $cartRow['quantity'];
+            $unitPrice = (float) $merch->price;
+            $lineTotal = $unitPrice * $qty;
+
+            if (!$firstMerchId) {
+                $firstMerchId = $merch->id;
+            }
+
+            $subtotal += $lineTotal;
+            $totalQuantity += $qty;
+            $summaryParts[] = "{$qty}x {$merch->title}";
+
+            $orderItems[] = [
+                'merch_id' => $merch->id,
+                'title' => $merch->title,
+                'quantity' => $qty,
+                'unit_price' => $unitPrice,
+                'line_total' => $lineTotal,
+            ];
+
+            $mpItems[] = [
+                'title' => 'Merch: ' . $merch->title,
+                'quantity' => $qty,
+                'unit_price' => $unitPrice,
+                'currency_id' => 'MXN',
+            ];
+        }
+
+        // Cobrar UN SOLO envío para toda la partida
         $shippingCost = (float) (\App\Models\Setting::where('key', 'merch_shipping_cost')->value('value') ?? 150);
-        $totalAmount = ($unitPrice * $quantity) + $shippingCost;
+        if ($shippingCost > 0) {
+            $mpItems[] = [
+                'title' => 'Costo de Envío a Domicilio (1 sola partida en México)',
+                'quantity' => 1,
+                'unit_price' => $shippingCost,
+                'currency_id' => 'MXN',
+            ];
+        }
+
+        $totalAmount = $subtotal + $shippingCost;
         $orderToken = (string) Str::uuid();
+        $user = Auth::user();
 
         $order = MerchOrder::create([
-            'merch_id' => $merch->id,
+            'merch_id' => $firstMerchId,
             'user_id' => $user?->id,
             'order_token' => $orderToken,
-            'product_title' => $merch->title,
-            'quantity' => $quantity,
-            'unit_price' => $unitPrice,
+            'product_title' => Str::limit(implode(' + ', $summaryParts), 250),
+            'items_json' => $orderItems,
+            'quantity' => $totalQuantity,
+            'unit_price' => count($orderItems) === 1 ? $orderItems[0]['unit_price'] : $subtotal,
             'shipping_cost' => $shippingCost,
             'total_amount' => $totalAmount,
             'recipient_name' => $validated['recipient_name'],
@@ -72,28 +139,8 @@ class MerchCheckoutController extends Controller
             $callbackUrl = 'https://conejocantu.com/merch/payment/callback?order_token=' . urlencode($order->order_token);
         }
 
-        $itemTitle = 'Merch: ' . $merch->title;
-
-        $items = [
-            [
-                'title' => $itemTitle,
-                'quantity' => $quantity,
-                'unit_price' => $unitPrice,
-                'currency_id' => 'MXN',
-            ],
-        ];
-
-        if ($shippingCost > 0) {
-            $items[] = [
-                'title' => 'Costo de Envío a Domicilio (Paquetería)',
-                'quantity' => 1,
-                'unit_price' => $shippingCost,
-                'currency_id' => 'MXN',
-            ];
-        }
-
         $preferenceData = [
-            'items' => $items,
+            'items' => $mpItems,
             'payer' => [
                 'name' => $order->recipient_name,
                 'email' => $order->recipient_email,
@@ -130,9 +177,28 @@ class MerchCheckoutController extends Controller
         }
 
         $errorDetail = $response->body();
-        Log::error('MercadoPago Error (Merch): ' . $errorDetail);
+        Log::error('MercadoPago Error (Merch Cart): ' . $errorDetail);
 
         return redirect('/#merch')->with('error', 'Hubo un error al iniciar la compra segura. Intenta más tarde.');
+    }
+
+    /**
+     * Compatibilidad con compra individual redirigiendo al flujo de carrito.
+     */
+    public function checkout(Request $request, Merch $merch)
+    {
+        if (!$request->has('items')) {
+            $request->merge([
+                'items' => [
+                    [
+                        'id' => $merch->id,
+                        'quantity' => (int) ($request->input('quantity', 1)),
+                    ],
+                ],
+            ]);
+        }
+
+        return $this->checkoutCart($request);
     }
 
     public function handleCallback(Request $request)
@@ -149,7 +215,7 @@ class MerchCheckoutController extends Controller
 
         if (in_array($mpStatus, ['rejected', 'cancelled', 'failure', 'null'], true)) {
             $order->update(['payment_status' => 'cancelled']);
-            return redirect('/#merch')->with('error', 'El pago del artículo no fue completado o fue rechazado.');
+            return redirect('/#merch')->with('error', 'El pago del pedido no fue completado o fue rechazado.');
         }
 
         $token = env('MERCADOPAGO_ACCESS_TOKEN');
@@ -177,7 +243,7 @@ class MerchCheckoutController extends Controller
 
         return redirect('/#merch')->with(
             'merch_success',
-            "¡Compra confirmada! Tu pedido de {$order->product_title} será enviado a {$order->street_address}, Col. {$order->neighborhood}, {$order->city}, {$order->state} (C.P. {$order->postal_code})."
+            "¡Compra confirmada! Tu partida ({$order->product_title}) será enviada en un solo paquete a {$order->street_address}, Col. {$order->neighborhood}, {$order->city}, {$order->state} (C.P. {$order->postal_code})."
         );
     }
 }

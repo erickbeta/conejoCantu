@@ -635,16 +635,27 @@
     <!-- Sección de Merch (Minimalista Cristal) -->
     <section id="merch" class="py-24 px-6 bg-brand-black relative z-20 scroll-mt-20">
         <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-16">
+            <div class="text-center mb-12">
                 <div class="inline-block px-4 py-1 border border-white/20 text-white/60 text-sm font-bold uppercase tracking-widest rounded-full mb-4 backdrop-blur-md">Tienda Oficial</div>
                 <h2 class="text-5xl md:text-7xl font-racing tracking-wide text-white mb-4 uppercase italic">Conejo <span class="text-brand-red">Merch</span></h2>
-                <p class="text-gray-400 text-lg max-w-2xl mx-auto font-light">Vístete con los colores del equipo y apoya a Cristian en cada carrera.</p>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto font-light">Vístete con los colores del equipo y apoya a Cristian en cada carrera. ¡Agrega varios artículos a tu carrito y paga un solo envío!</p>
+
+                <!-- Botón superior para abrir el carrito -->
+                <div id="merch-cart-top-bar" class="hidden mt-6">
+                    <button type="button" onclick="showMerchCartModal()" class="inline-flex items-center gap-3 bg-brand-red hover:bg-red-700 text-white font-racing uppercase tracking-widest text-xl px-8 py-3 rounded-full shadow-[0_0_25px_rgba(230,32,32,0.5)] transition-all hover:scale-105 cursor-pointer">
+                        <span>🛒 Ver Mi Carrito (<span id="merch-cart-count-badge">0</span>)</span>
+                        <span class="text-sm bg-black/30 px-3 py-0.5 rounded-full font-sans font-bold" id="merch-cart-top-total">MXN $0.00</span>
+                    </button>
+                </div>
             </div>
 
             @if(session('merch_success'))
                 <div class="max-w-3xl mx-auto mb-10 p-5 rounded-2xl bg-green-500/15 border border-green-500/40 text-green-300 text-center font-medium shadow-lg">
                     ✅ {{ session('merch_success') }}
                 </div>
+                <script>
+                    try { localStorage.removeItem('conejo_merch_cart'); } catch (e) {}
+                </script>
             @endif
             
             @if(isset($merches) && $merches->count() > 0)
@@ -692,7 +703,7 @@
                             </button>
                         @else
                             <button type="button" class="w-full py-2.5 bg-brand-red hover:bg-red-700 text-white font-racing uppercase tracking-widest text-base rounded-xl transition-colors shadow-[0_0_15px_rgba(230,32,32,0.3)] cursor-pointer">
-                                Comprar Ahora
+                                🛒 Agregar al Carrito
                             </button>
                         @endif
                     </div>
@@ -719,28 +730,36 @@
             </button>
             
             <div class="p-6 md:p-8 overflow-y-auto relative z-10">
-                <!-- Resumen del Producto Seleccionado -->
-                <div class="flex flex-col sm:flex-row items-center gap-5 pb-6 mb-6 border-b border-white/10">
-                    <div id="merch-modal-image-container" class="w-28 h-28 bg-black/40 border border-white/10 rounded-xl p-2 flex items-center justify-center shrink-0">
-                        <img id="merch-modal-image" src="" alt="" class="w-full h-full object-contain drop-shadow-xl">
+                <!-- Encabezado del Carrito de Merch -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-white/10">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 bg-brand-red/15 border border-brand-red/40 text-brand-red text-xs font-bold uppercase tracking-widest rounded-full mb-1">1 Solo Envío por Partida</span>
+                        <h3 class="text-2xl md:text-3xl font-racing uppercase tracking-wider text-white">🛒 Tu Carrito Conejo Merch</h3>
                     </div>
-                    <div class="text-center sm:text-left">
-                        <span class="inline-block px-2.5 py-0.5 bg-brand-red/15 border border-brand-red/40 text-brand-red text-xs font-bold uppercase tracking-widest rounded-full mb-1">Tienda Oficial Conejo Cantú</span>
-                        <h3 id="merch-modal-title" class="text-2xl md:text-3xl font-racing uppercase tracking-wider text-white">Producto</h3>
-                        <div id="merch-modal-price" class="text-xl md:text-2xl text-brand-red font-bold mt-1">MXN $0.00</div>
-                    </div>
+                    <button type="button" onclick="closeMerchModal()" class="text-xs font-bold uppercase tracking-wider text-brand-red hover:text-white border border-brand-red/40 hover:bg-brand-red px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
+                        + Agregar otro artículo
+                    </button>
                 </div>
 
-                <!-- Formulario de Domicilio de Envío -->
-                <form id="merch-checkout-form" method="POST" action="" class="w-full space-y-4 text-left">
-                    @csrf
+                <!-- Lista Dinámica de Artículos en el Carrito -->
+                <div id="merch-cart-items-list" class="space-y-3 mb-6"></div>
 
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="text-brand-red text-lg">📍</span>
-                        <div>
-                            <h4 class="text-lg font-racing uppercase tracking-wider text-white leading-none">¿A dónde enviamos tu pedido?</h4>
-                            <p class="text-xs text-gray-400">Ingresa los datos de tu domicilio para el envío por paquetería.</p>
+                <!-- Formulario de Domicilio de Envío -->
+                <form id="merch-checkout-form" method="POST" action="{{ route('merch.cart.checkout') }}" class="w-full space-y-4 text-left">
+                    @csrf
+                    <div id="merch-cart-hidden-inputs"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-brand-red text-lg">📍</span>
+                            <div>
+                                <h4 class="text-lg font-racing uppercase tracking-wider text-white leading-none">¿A dónde enviamos tu pedido?</h4>
+                                <p class="text-xs text-gray-400">Todos tus artículos se envían juntos en una sola partida.</p>
+                            </div>
                         </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/15 border border-green-500/40 text-green-300 text-xs font-bold uppercase tracking-wider">
+                            🇲🇽 Envíos únicamente en México
+                        </span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -755,16 +774,9 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Correo electrónico (para seguimiento) *</label>
-                            <input type="email" name="recipient_email" value="{{ auth()->user()->email ?? '' }}" required placeholder="ejemplo@correo.com" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Cantidad *</label>
-                            <input type="number" id="merch-quantity-input" name="quantity" min="1" max="20" value="1" oninput="updateMerchTotal()" onchange="updateMerchTotal()" required class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
-                        </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Correo electrónico (para seguimiento de tu envío) *</label>
+                        <input type="email" name="recipient_email" value="{{ auth()->user()->email ?? '' }}" required placeholder="ejemplo@correo.com" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -774,12 +786,12 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Código Postal *</label>
-                            <input type="text" name="postal_code" required placeholder="Ej. 64000" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">C.P. (5 dígitos México) *</label>
+                            <input type="text" name="postal_code" required pattern="[0-9]{5}" maxlength="5" inputmode="numeric" title="Ingresa un Código Postal válido de México (5 dígitos)" placeholder="Ej. 64000" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
                         <div>
                             <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Colonia *</label>
                             <input type="text" name="neighborhood" required placeholder="Ej. Centro" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
@@ -791,8 +803,47 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Estado *</label>
-                            <input type="text" name="state" required placeholder="Ej. Nuevo León" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Estado (México) *</label>
+                            <select name="state" required class="w-full bg-brand-black border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
+                                <option value="" disabled selected>Selecciona estado...</option>
+                                <option value="Aguascalientes">Aguascalientes</option>
+                                <option value="Baja California">Baja California</option>
+                                <option value="Baja California Sur">Baja California Sur</option>
+                                <option value="Campeche">Campeche</option>
+                                <option value="Chiapas">Chiapas</option>
+                                <option value="Chihuahua">Chihuahua</option>
+                                <option value="Ciudad de México">Ciudad de México</option>
+                                <option value="Coahuila">Coahuila</option>
+                                <option value="Colima">Colima</option>
+                                <option value="Durango">Durango</option>
+                                <option value="Estado de México">Estado de México</option>
+                                <option value="Guanajuato">Guanajuato</option>
+                                <option value="Guerrero">Guerrero</option>
+                                <option value="Hidalgo">Hidalgo</option>
+                                <option value="Jalisco">Jalisco</option>
+                                <option value="Michoacán">Michoacán</option>
+                                <option value="Morelos">Morelos</option>
+                                <option value="Nayarit">Nayarit</option>
+                                <option value="Nuevo León">Nuevo León</option>
+                                <option value="Oaxaca">Oaxaca</option>
+                                <option value="Puebla">Puebla</option>
+                                <option value="Querétaro">Querétaro</option>
+                                <option value="Quintana Roo">Quintana Roo</option>
+                                <option value="San Luis Potosí">San Luis Potosí</option>
+                                <option value="Sinaloa">Sinaloa</option>
+                                <option value="Sonora">Sonora</option>
+                                <option value="Tabasco">Tabasco</option>
+                                <option value="Tamaulipas">Tamaulipas</option>
+                                <option value="Tlaxcala">Tlaxcala</option>
+                                <option value="Veracruz">Veracruz</option>
+                                <option value="Yucatán">Yucatán</option>
+                                <option value="Zacatecas">Zacatecas</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">País</label>
+                            <input type="text" value="🇲🇽 México" disabled readonly class="w-full bg-brand-black/60 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-gray-400 cursor-not-allowed">
                         </div>
                     </div>
 
@@ -807,12 +858,12 @@
                     @endphp
                     <div class="p-4 rounded-xl bg-brand-black/90 border border-white/10 space-y-1.5 text-sm">
                         <div class="flex justify-between text-gray-400">
-                            <span>Subtotal artículo(s):</span>
+                            <span>Subtotal artículos (<span id="merch-summary-qty">0</span> pzas):</span>
                             <span id="merch-summary-subtotal" class="text-white font-semibold">MXN $0.00</span>
                         </div>
                         <div class="flex justify-between text-gray-400">
-                            <span>Envío a domicilio (a cargo del comprador):</span>
-                            <span id="merch-summary-shipping" class="text-white font-semibold">+ MXN ${{ number_format($merchShippingCost, 2) }}</span>
+                            <span>Envío único a domicilio (1 sola partida en México):</span>
+                            <span id="merch-summary-shipping" class="text-green-400 font-semibold">+ MXN ${{ number_format($merchShippingCost, 2) }}</span>
                         </div>
                         <div class="flex justify-between text-base font-bold pt-2 border-t border-white/10">
                             <span class="text-white uppercase font-racing tracking-wider text-lg">Total a pagar:</span>
@@ -821,12 +872,12 @@
                     </div>
 
                     <div class="pt-3 flex flex-col sm:flex-row gap-3">
-                        <button type="submit" class="flex-grow py-3.5 px-6 bg-[#009ee3] hover:bg-[#008acc] text-white font-racing text-xl uppercase tracking-widest rounded-xl transition-all shadow-[0_0_20px_rgba(0,158,227,0.4)] flex items-center justify-center gap-2 cursor-pointer">
+                        <button type="submit" id="merch-submit-btn" class="flex-grow py-3.5 px-6 bg-[#009ee3] hover:bg-[#008acc] text-white font-racing text-xl uppercase tracking-widest rounded-xl transition-all shadow-[0_0_20px_rgba(0,158,227,0.4)] flex items-center justify-center gap-2 cursor-pointer">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
                             Confirmar Dirección y Pagar con Mercado Pago
                         </button>
                         <button type="button" onclick="closeMerchModal()" class="py-3.5 px-6 bg-white/5 hover:bg-white/10 text-gray-300 font-racing uppercase tracking-widest rounded-xl transition-all border border-white/10 text-base cursor-pointer">
-                            Cancelar
+                            Seguir Comprando
                         </button>
                     </div>
                 </form>
@@ -1394,50 +1445,156 @@ Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, s
 
     <!-- Script de Animaciones y UX -->
     <script>
-        // --- Modal de Merch ---
-        let currentMerchUnitPrice = 0;
+        // --- Carrito y Modal de Merch (1 solo envío por partida) ---
         const merchShippingCost = {{ (float) ($settings['merch_shipping_cost']->value ?? 150) }};
+        let merchCart = [];
 
-        function updateMerchTotal() {
-            const qtyInput = document.getElementById('merch-quantity-input');
-            const qty = Math.max(1, parseInt(qtyInput?.value || '1', 10) || 1);
-            const subtotal = currentMerchUnitPrice * qty;
-            const total = subtotal + merchShippingCost;
+        try {
+            const savedCart = localStorage.getItem('conejo_merch_cart');
+            if (savedCart) {
+                const parsed = JSON.parse(savedCart);
+                if (Array.isArray(parsed)) merchCart = parsed;
+            }
+        } catch (e) {
+            merchCart = [];
+        }
 
+        function saveMerchCart() {
+            try {
+                localStorage.setItem('conejo_merch_cart', JSON.stringify(merchCart));
+            } catch (e) {}
+            renderMerchCart();
+        }
+
+        function formatMxn(val) {
+            return 'MXN $' + (parseFloat(val) || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        function renderMerchCart() {
+            const listEl = document.getElementById('merch-cart-items-list');
+            const hiddenEl = document.getElementById('merch-cart-hidden-inputs');
+            const topBar = document.getElementById('merch-cart-top-bar');
+            const badgeEl = document.getElementById('merch-cart-count-badge');
+            const topTotalEl = document.getElementById('merch-cart-top-total');
             const subEl = document.getElementById('merch-summary-subtotal');
+            const qtyEl = document.getElementById('merch-summary-qty');
             const totEl = document.getElementById('merch-summary-total');
-            if (subEl) subEl.innerText = 'MXN $' + subtotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-            if (totEl) totEl.innerText = 'MXN $' + total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            const submitBtn = document.getElementById('merch-submit-btn');
+
+            let totalQty = 0;
+            let subtotal = 0;
+            let itemsHtml = '';
+            let hiddenHtml = '';
+
+            merchCart.forEach((item, idx) => {
+                const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+                const price = parseFloat(item.price) || 0;
+                const lineTotal = price * qty;
+                totalQty += qty;
+                subtotal += lineTotal;
+
+                hiddenHtml += `<input type="hidden" name="items[${idx}][id]" value="${item.id}">`;
+                hiddenHtml += `<input type="hidden" name="items[${idx}][quantity]" value="${qty}">`;
+
+                const imgHtml = item.imageSrc
+                    ? `<img src="${item.imageSrc}" alt="" class="w-14 h-14 object-contain rounded-lg bg-black/50 p-1 border border-white/10 shrink-0">`
+                    : `<div class="w-14 h-14 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center text-xs text-gray-500 shrink-0">Merch</div>`;
+
+                itemsHtml += `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-brand-black/80 border border-white/10">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${imgHtml}
+                            <div class="min-w-0">
+                                <div class="font-racing uppercase text-lg text-white tracking-wide truncate">${item.title}</div>
+                                <div class="text-xs text-gray-400">${formatMxn(price)} c/u</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div class="flex items-center bg-black/60 border border-white/15 rounded-lg overflow-hidden">
+                                <button type="button" onclick="changeMerchCartQty(${item.id}, -1)" class="px-2.5 py-1 text-gray-300 hover:bg-white/10 hover:text-white font-bold cursor-pointer">-</button>
+                                <span class="px-2.5 py-1 text-sm text-white font-bold">${qty}</span>
+                                <button type="button" onclick="changeMerchCartQty(${item.id}, 1)" class="px-2.5 py-1 text-gray-300 hover:bg-white/10 hover:text-white font-bold cursor-pointer">+</button>
+                            </div>
+                            <div class="text-right min-w-[95px]">
+                                <div class="text-sm font-bold text-brand-red">${formatMxn(lineTotal)}</div>
+                                <button type="button" onclick="removeMerchCartItem(${item.id})" class="text-[11px] text-gray-400 hover:text-red-400 underline cursor-pointer">Quitar</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (merchCart.length === 0) {
+                itemsHtml = `
+                    <div class="p-6 text-center rounded-xl bg-brand-black/60 border border-white/10 text-gray-400 text-sm">
+                        Tu carrito está vacío. Selecciona uno o varios artículos de la tienda para enviarlos juntos en una sola partida.
+                    </div>
+                `;
+            }
+
+            if (listEl) listEl.innerHTML = itemsHtml;
+            if (hiddenEl) hiddenEl.innerHTML = hiddenHtml;
+
+            const grandTotal = merchCart.length > 0 ? (subtotal + merchShippingCost) : 0;
+            if (qtyEl) qtyEl.innerText = totalQty;
+            if (subEl) subEl.innerText = formatMxn(subtotal);
+            if (totEl) totEl.innerText = formatMxn(grandTotal);
+
+            if (topBar) {
+                if (totalQty > 0) {
+                    topBar.classList.remove('hidden');
+                    if (badgeEl) badgeEl.innerText = totalQty;
+                    if (topTotalEl) topTotalEl.innerText = formatMxn(grandTotal);
+                } else {
+                    topBar.classList.add('hidden');
+                }
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = merchCart.length === 0;
+                submitBtn.style.opacity = merchCart.length === 0 ? '0.5' : '1';
+            }
+        }
+
+        function changeMerchCartQty(id, delta) {
+            const idx = merchCart.findIndex(item => item.id === id);
+            if (idx === -1) return;
+            const nextQty = (parseInt(merchCart[idx].quantity, 10) || 1) + delta;
+            if (nextQty <= 0) {
+                merchCart.splice(idx, 1);
+            } else if (nextQty <= 20) {
+                merchCart[idx].quantity = nextQty;
+            }
+            saveMerchCart();
+        }
+
+        function removeMerchCartItem(id) {
+            merchCart = merchCart.filter(item => item.id !== id);
+            saveMerchCart();
         }
 
         function openMerchModal(id, title, price, imageSrc) {
+            const existing = merchCart.find(item => item.id === id);
+            if (existing) {
+                existing.quantity = Math.min(20, (parseInt(existing.quantity, 10) || 1) + 1);
+            } else {
+                merchCart.push({
+                    id: id,
+                    title: title,
+                    price: parseFloat(price) || 0,
+                    imageSrc: imageSrc || '',
+                    quantity: 1
+                });
+            }
+            saveMerchCart();
+            showMerchCartModal();
+        }
+
+        function showMerchCartModal() {
+            renderMerchCart();
             const modal = document.getElementById('merch-modal');
             const inner = modal.children[0];
             
-            currentMerchUnitPrice = parseFloat(price) || 0;
-            const qtyInput = document.getElementById('merch-quantity-input');
-            if (qtyInput) qtyInput.value = 1;
-
-            // Llenar datos
-            document.getElementById('merch-modal-title').innerText = title;
-            document.getElementById('merch-modal-price').innerText = 'MXN $' + currentMerchUnitPrice.toLocaleString('en-US', {minimumFractionDigits: 2});
-            updateMerchTotal();
-            
-            // Actualizar acción del formulario
-            document.getElementById('merch-checkout-form').action = '/merch/' + id + '/checkout';
-            
-            const imgContainer = document.getElementById('merch-modal-image-container');
-            const img = document.getElementById('merch-modal-image');
-            
-            if (imageSrc) {
-                img.src = imageSrc;
-                img.alt = title;
-                imgContainer.style.display = 'flex';
-            } else {
-                imgContainer.style.display = 'none';
-            }
-            
-            // Mostrar modal
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             
@@ -1448,6 +1605,10 @@ Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, s
                 inner.classList.add('scale-100');
             }, 10);
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMerchCart();
+        });
 
         function closeMerchModal() {
             const modal = document.getElementById('merch-modal');

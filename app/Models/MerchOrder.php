@@ -16,6 +16,7 @@ class MerchOrder extends Model
         'order_token',
         'mercadopago_id',
         'product_title',
+        'items_json',
         'quantity',
         'unit_price',
         'shipping_cost',
@@ -35,6 +36,10 @@ class MerchOrder extends Model
         'shipping_status',
         'carrier',
         'tracking_number',
+    ];
+
+    protected $casts = [
+        'items_json' => 'array',
     ];
 
     public function merch(): BelongsTo

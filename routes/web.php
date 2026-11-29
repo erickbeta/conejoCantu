@@ -39,7 +39,8 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
     return view('welcome', compact('biography', 'sections', 'partners', 'settings', 'merches', 'featuredRace', 'unclaimedSubscription'));
 });
 
-// Checkout y Retorno de Pago de Merch (Mercado Pago)
+// Checkout de Carrito y Retorno de Pago de Merch (Mercado Pago)
+Route::post('/merch/cart/checkout', [\App\Http\Controllers\MerchCheckoutController::class, 'checkoutCart'])->name('merch.cart.checkout');
 Route::post('/merch/{merch}/checkout', [\App\Http\Controllers\MerchCheckoutController::class, 'checkout'])->name('merch.checkout');
 Route::get('/merch/payment/callback', [\App\Http\Controllers\MerchCheckoutController::class, 'handleCallback'])->name('merch.callback');
 

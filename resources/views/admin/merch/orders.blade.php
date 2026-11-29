@@ -102,13 +102,25 @@
                             @endif
                         </td>
                         <td style="padding: 1rem;">
-                            <div style="font-weight: 700; color: var(--color-white);">{{ $order->product_title }}</div>
-                            <div style="font-size: 0.85rem; color: var(--color-gray); margin-top: 2px;">
-                                Cantidad: <strong style="color: var(--color-white);">{{ $order->quantity }}</strong>
-                                (MXN ${{ number_format($order->unit_price * $order->quantity, 2) }})
-                            </div>
+                            @if(!empty($order->items_json) && is_array($order->items_json))
+                                <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
+                                    @foreach($order->items_json as $item)
+                                        <div style="font-size: 0.9rem; color: var(--color-white);">
+                                            <strong style="color: var(--color-red);">{{ $item['quantity'] ?? 1 }}x</strong>
+                                            <strong>{{ $item['title'] ?? 'Artículo' }}</strong>
+                                            <span style="color: var(--color-gray); font-size: 0.8rem;">(MXN ${{ number_format((float)($item['line_total'] ?? (($item['unit_price'] ?? 0) * ($item['quantity'] ?? 1))), 2) }})</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div style="font-weight: 700; color: var(--color-white);">{{ $order->product_title }}</div>
+                                <div style="font-size: 0.85rem; color: var(--color-gray); margin-top: 2px;">
+                                    Cantidad: <strong style="color: var(--color-white);">{{ $order->quantity }}</strong>
+                                    (MXN ${{ number_format($order->unit_price * $order->quantity, 2) }})
+                                </div>
+                            @endif
                             <div style="font-size: 0.8rem; color: var(--color-gray); margin-top: 2px;">
-                                + Envío: MXN ${{ number_format($order->shipping_cost ?? 0, 2) }}
+                                + Envío único (1 partida): MXN ${{ number_format($order->shipping_cost ?? 0, 2) }}
                             </div>
                             <div style="font-weight: 800; color: #4ade80; margin-top: 4px;">Total: MXN ${{ number_format($order->total_amount, 2) }}</div>
                         </td>
