@@ -71,6 +71,11 @@
                 <label for="is_active" style="margin: 0; cursor: pointer;">Producto activo (visible en la tienda)</label>
             </div>
 
+            <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 1rem;">
+                <input type="checkbox" id="is_sold_out" name="is_sold_out" value="1" {{ old('is_sold_out', $merch->is_sold_out) ? 'checked' : '' }} style="width: auto;">
+                <label for="is_sold_out" style="margin: 0; cursor: pointer; color: #ff6b6b;">Marcar como AGOTADO (muestra etiqueta "Agotado" y deshabilita la compra)</label>
+            </div>
+
             <div style="margin-top: 2rem; text-align: right;">
                 <button type="submit" class="btn">Actualizar Producto</button>
             </div>

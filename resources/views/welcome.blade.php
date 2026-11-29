@@ -651,22 +651,50 @@
             <div class="flex flex-wrap justify-center gap-8">
                 @foreach($merches as $merch)
                 <!-- Tarjeta de Merch Minimalista -->
-                <div class="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl overflow-hidden flex flex-col group transition-all duration-500 hover:bg-white/10 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(230,32,32,0.1)] cursor-pointer w-full max-w-sm" onclick="openMerchModal({{ $merch->id }}, '{{ addslashes($merch->title) }}', '{{ $merch->price }}', '{{ $merch->image_path ? asset('storage/' . $merch->image_path) : '' }}')">
+                <div class="bg-white/5 border {{ $merch->is_sold_out ? 'border-white/5 opacity-80' : 'border-white/10 hover:bg-white/10 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(230,32,32,0.1)] cursor-pointer' }} backdrop-blur-md rounded-2xl overflow-hidden flex flex-col group transition-all duration-500 w-full max-w-sm relative"
+                     @if(!$merch->is_sold_out)
+                         onclick="openMerchModal({{ $merch->id }}, '{{ addslashes($merch->title) }}', '{{ $merch->price }}', '{{ $merch->image_path ? asset('storage/' . $merch->image_path) : '' }}')"
+                     @endif>
+                    @if($merch->is_sold_out)
+                        <div class="absolute top-4 right-4 z-20 bg-brand-red text-white font-racing uppercase tracking-widest text-sm px-3.5 py-1 rounded-full shadow-[0_0_15px_rgba(230,32,32,0.6)]">
+                            Agotado
+                        </div>
+                    @endif
                     <div class="relative h-72 w-full overflow-hidden bg-black/20 flex items-center justify-center p-6">
                         @if($merch->image_path)
-                            <img src="{{ asset('storage/' . $merch->image_path) }}" alt="{{ $merch->title }}" class="w-full h-full object-contain filter drop-shadow-xl group-hover:scale-110 transition-transform duration-700">
+                            <img src="{{ asset('storage/' . $merch->image_path) }}" alt="{{ $merch->title }}" class="w-full h-full object-contain filter drop-shadow-xl {{ $merch->is_sold_out ? 'grayscale opacity-50' : 'group-hover:scale-110' }} transition-transform duration-700">
                         @else
                             <span class="text-gray-600 font-racing uppercase tracking-widest">Sin Imagen</span>
                         @endif
                         
-                        <!-- Overlay de "Ver más" -->
-                        <div class="absolute inset-0 bg-brand-red/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
-                            <span class="bg-brand-red text-white font-racing tracking-wider uppercase px-6 py-2 rounded-full transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-xl">Lo quiero</span>
-                        </div>
+                        @if($merch->is_sold_out)
+                            <!-- Overlay de Agotado -->
+                            <div class="absolute inset-0 bg-black/45 flex items-center justify-center backdrop-blur-[1px]">
+                                <span class="bg-brand-dark/95 border-2 border-brand-red text-white font-racing tracking-widest uppercase text-xl px-8 py-2.5 rounded-xl shadow-2xl transform -rotate-6">
+                                    Artículo Agotado
+                                </span>
+                            </div>
+                        @else
+                            <!-- Overlay de "Ver más" -->
+                            <div class="absolute inset-0 bg-brand-red/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
+                                <span class="bg-brand-red text-white font-racing tracking-wider uppercase px-6 py-2 rounded-full transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-xl">Lo quiero</span>
+                            </div>
+                        @endif
                     </div>
-                    <div class="p-6 text-center">
-                        <h3 class="text-xl font-racing text-white uppercase tracking-wider mb-2">{{ $merch->title }}</h3>
-                        <div class="text-brand-red font-bold text-lg">MXN ${{ number_format($merch->price, 2) }}</div>
+                    <div class="p-6 text-center flex flex-col flex-grow justify-between">
+                        <div>
+                            <h3 class="text-xl font-racing text-white uppercase tracking-wider mb-2">{{ $merch->title }}</h3>
+                            <div class="{{ $merch->is_sold_out ? 'text-gray-500 line-through' : 'text-brand-red' }} font-bold text-lg mb-4">MXN ${{ number_format($merch->price, 2) }}</div>
+                        </div>
+                        @if($merch->is_sold_out)
+                            <button type="button" disabled class="w-full py-2.5 bg-white/5 border border-white/10 text-gray-400 font-racing uppercase tracking-widest text-base rounded-xl cursor-not-allowed">
+                                Agotado Temporalmente
+                            </button>
+                        @else
+                            <button type="button" class="w-full py-2.5 bg-brand-red hover:bg-red-700 text-white font-racing uppercase tracking-widest text-base rounded-xl transition-colors shadow-[0_0_15px_rgba(230,32,32,0.3)] cursor-pointer">
+                                Comprar Ahora
+                            </button>
+                        @endif
                     </div>
                 </div>
                 @endforeach

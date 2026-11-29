@@ -101,6 +101,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
 
         // Rutas de Merch y Pedidos/Envíos de Merch
+        Route::patch('/merch/{merch}/toggle-sold-out', [\App\Http\Controllers\Admin\MerchController::class, 'toggleSoldOut'])->name('merch.toggle-sold-out');
         Route::resource('/merch', \App\Http\Controllers\Admin\MerchController::class)->except(['show']);
         Route::get('/merch-orders', [\App\Http\Controllers\Admin\MerchOrderController::class, 'index'])->name('merch-orders.index');
         Route::patch('/merch-orders/{order}/shipping', [\App\Http\Controllers\Admin\MerchOrderController::class, 'updateShipping'])->name('merch-orders.update-shipping');

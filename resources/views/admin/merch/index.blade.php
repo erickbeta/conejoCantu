@@ -42,6 +42,7 @@
                     <th style="padding: 1.5rem 1rem; text-align: left; color: var(--color-gray); font-weight: 500;">Producto</th>
                     <th style="padding: 1.5rem 1rem; text-align: left; color: var(--color-gray); font-weight: 500;">Precio</th>
                     <th style="padding: 1.5rem 1rem; text-align: center; color: var(--color-gray); font-weight: 500;">Estado</th>
+                    <th style="padding: 1.5rem 1rem; text-align: center; color: var(--color-gray); font-weight: 500;">Disponibilidad</th>
                     <th style="padding: 1.5rem 1rem; text-align: center; color: var(--color-gray); font-weight: 500;">Orden</th>
                     <th style="padding: 1.5rem 1rem; text-align: right; color: var(--color-gray); font-weight: 500;">Acciones</th>
                 </tr>
@@ -64,10 +65,25 @@
                     </td>
                     <td style="padding: 1rem; text-align: center;">
                         @if($merch->is_active)
-                            <span style="background: rgba(46, 204, 113, 0.2); color: #2ecc71; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; border: 1px solid rgba(46, 204, 113, 0.3);">Activo</span>
+                            <span style="background: rgba(46, 204, 113, 0.2); color: #2ecc71; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; border: 1px solid rgba(46, 204, 113, 0.3);">Visible</span>
                         @else
-                            <span style="background: rgba(255, 255, 255, 0.1); color: var(--color-gray); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; border: 1px solid rgba(255, 255, 255, 0.2);">Inactivo</span>
+                            <span style="background: rgba(255, 255, 255, 0.1); color: var(--color-gray); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; border: 1px solid rgba(255, 255, 255, 0.2);">Oculto</span>
                         @endif
+                    </td>
+                    <td style="padding: 1rem; text-align: center;">
+                        <form action="{{ route('admin.merch.toggle-sold-out', $merch) }}" method="POST" style="display: inline;">
+                            @csrf
+                            @method('PATCH')
+                            @if($merch->is_sold_out)
+                                <button type="submit" title="Clic para marcar como Disponible" style="background: rgba(230, 32, 32, 0.2); color: #ff6b6b; padding: 0.35rem 0.9rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; border: 1px solid rgba(230, 32, 32, 0.4); cursor: pointer;">
+                                    🔴 AGOTADO (Cambiar a Disponible)
+                                </button>
+                            @else
+                                <button type="submit" title="Clic para marcar como Agotado" style="background: rgba(46, 204, 113, 0.15); color: #4ade80; padding: 0.35rem 0.9rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; border: 1px solid rgba(46, 204, 113, 0.35); cursor: pointer;">
+                                    🟢 Disponible (Marcar Agotado)
+                                </button>
+                            @endif
+                        </form>
                     </td>
                     <td style="padding: 1rem; text-align: center;">
                         {{ $merch->sort_order }}

@@ -35,6 +35,7 @@ class MerchController extends Controller
         $merch->description = $request->description;
         $merch->price = $request->price;
         $merch->is_active = $request->has('is_active');
+        $merch->is_sold_out = $request->has('is_sold_out');
         $merch->sort_order = $request->sort_order ?? 0;
 
         if ($request->hasFile('image')) {
@@ -66,6 +67,7 @@ class MerchController extends Controller
         $merch->description = $request->description;
         $merch->price = $request->price;
         $merch->is_active = $request->has('is_active');
+        $merch->is_sold_out = $request->has('is_sold_out');
         $merch->sort_order = $request->sort_order ?? 0;
 
         if ($request->hasFile('image')) {
@@ -90,5 +92,15 @@ class MerchController extends Controller
         $merch->delete();
         
         return redirect()->route('admin.merch.index')->with('success', 'Producto eliminado exitosamente.');
+    }
+
+    public function toggleSoldOut(Merch $merch)
+    {
+        $merch->update([
+            'is_sold_out' => !$merch->is_sold_out,
+        ]);
+
+        $estado = $merch->is_sold_out ? 'AGOTADO' : 'DISPONIBLE';
+        return redirect()->route('admin.merch.index')->with('success', "El artículo '{$merch->title}' ahora está marcado como {$estado}.");
     }
 }

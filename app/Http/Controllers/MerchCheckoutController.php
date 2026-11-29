@@ -14,6 +14,10 @@ class MerchCheckoutController extends Controller
 {
     public function checkout(Request $request, Merch $merch)
     {
+        if ($merch->is_sold_out) {
+            return redirect('/#merch')->with('error', 'Lo sentimos, este artículo se encuentra agotado temporalmente.');
+        }
+
         $validated = $request->validate([
             'recipient_name' => 'required|string|max:255',
             'recipient_email' => 'required|email|max:255',
