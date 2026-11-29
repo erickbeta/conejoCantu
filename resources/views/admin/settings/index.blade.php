@@ -156,6 +156,14 @@ Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, s
                         <textarea name="club_diamante_desc" rows="3" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; color: white;" required>{{ $settings['club_diamante_desc']->value ?? '¿Quieres apoyar de manera constante y a tu medida? Aporta la cantidad que desees mes con mes y sé el motor de este sueño. ¡Cualquier apoyo es clave!' }}</textarea>
                     </div>
 
+                    <h2 style="margin-top: 3rem; margin-bottom: 1.5rem; color: var(--color-red); font-size: 1.3rem;">Tienda Oficial (Conejo Merch)</h2>
+
+                    <div class="form-group">
+                        <label>{{ $settings['merch_shipping_cost']->description ?? 'Costo de Envío por Pedido de Merch (MXN) - A cargo del comprador' }}</label>
+                        <input type="number" name="merch_shipping_cost" step="0.01" min="0" value="{{ $settings['merch_shipping_cost']->value ?? 150 }}" required>
+                        <small style="color: var(--color-gray); display: block; margin-top: 4px;">Este monto se suma automáticamente al total cuando el usuario compra un artículo de Merch en Mercado Pago.</small>
+                    </div>
+
                     <h2 style="margin-top: 3rem; margin-bottom: 1.5rem; color: var(--color-red); font-size: 1.3rem;">Contacto (WhatsApp)</h2>
                     
                     <div class="form-group">

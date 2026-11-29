@@ -28,7 +28,6 @@ class MerchCheckoutController extends Controller
             'city' => 'required|string|max:150',
             'state' => 'required|string|max:150',
             'quantity' => 'nullable|integer|min:1|max:20',
-            'size_or_variant' => 'nullable|string|max:120',
             'references' => 'nullable|string|max:500',
         ]);
 
@@ -41,7 +40,8 @@ class MerchCheckoutController extends Controller
 
         $quantity = (int) ($validated['quantity'] ?? 1);
         $unitPrice = (float) $merch->price;
-        $totalAmount = $unitPrice * $quantity;
+        $shippingCost = (float) (\App\Models\Setting::where('key', 'merch_shipping_cost')->value('value') ?? 150);
+        $totalAmount = ($unitPrice * $quantity) + $shippingCost;
         $orderToken = (string) Str::uuid();
 
         $order = MerchOrder::create([
@@ -51,8 +51,8 @@ class MerchCheckoutController extends Controller
             'product_title' => $merch->title,
             'quantity' => $quantity,
             'unit_price' => $unitPrice,
+            'shipping_cost' => $shippingCost,
             'total_amount' => $totalAmount,
-            'size_or_variant' => $validated['size_or_variant'] ?? null,
             'recipient_name' => $validated['recipient_name'],
             'recipient_email' => $validated['recipient_email'],
             'phone' => $validated['phone'],
@@ -73,19 +73,27 @@ class MerchCheckoutController extends Controller
         }
 
         $itemTitle = 'Merch: ' . $merch->title;
-        if (!empty($order->size_or_variant)) {
-            $itemTitle .= ' (' . $order->size_or_variant . ')';
+
+        $items = [
+            [
+                'title' => $itemTitle,
+                'quantity' => $quantity,
+                'unit_price' => $unitPrice,
+                'currency_id' => 'MXN',
+            ],
+        ];
+
+        if ($shippingCost > 0) {
+            $items[] = [
+                'title' => 'Costo de Envío a Domicilio (Paquetería)',
+                'quantity' => 1,
+                'unit_price' => $shippingCost,
+                'currency_id' => 'MXN',
+            ];
         }
 
         $preferenceData = [
-            'items' => [
-                [
-                    'title' => $itemTitle,
-                    'quantity' => $quantity,
-                    'unit_price' => $unitPrice,
-                    'currency_id' => 'MXN',
-                ],
-            ],
+            'items' => $items,
             'payer' => [
                 'name' => $order->recipient_name,
                 'email' => $order->recipient_email,

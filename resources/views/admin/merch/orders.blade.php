@@ -84,7 +84,7 @@
             <thead>
                 <tr style="border-bottom: 1px solid var(--glass-border);">
                     <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;">Pedido</th>
-                    <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;">Artículo / Talla</th>
+                    <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;">Artículo</th>
                     <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;">Destinatario y Contacto</th>
                     <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;">Dirección de Envío Completa</th>
                     <th style="padding: 1rem; color: var(--color-gray); font-weight: normal;">Estado de Envío y Guía</th>
@@ -105,11 +105,12 @@
                             <div style="font-weight: 700; color: var(--color-white);">{{ $order->product_title }}</div>
                             <div style="font-size: 0.85rem; color: var(--color-gray); margin-top: 2px;">
                                 Cantidad: <strong style="color: var(--color-white);">{{ $order->quantity }}</strong>
-                                @if($order->size_or_variant)
-                                    | Talla: <strong style="color: #facc15;">{{ $order->size_or_variant }}</strong>
-                                @endif
+                                (MXN ${{ number_format($order->unit_price * $order->quantity, 2) }})
                             </div>
-                            <div style="font-weight: 800; color: #4ade80; margin-top: 4px;">MXN ${{ number_format($order->total_amount, 2) }}</div>
+                            <div style="font-size: 0.8rem; color: var(--color-gray); margin-top: 2px;">
+                                + Envío: MXN ${{ number_format($order->shipping_cost ?? 0, 2) }}
+                            </div>
+                            <div style="font-weight: 800; color: #4ade80; margin-top: 4px;">Total: MXN ${{ number_format($order->total_amount, 2) }}</div>
                         </td>
                         <td style="padding: 1rem;">
                             <div style="font-weight: 700; color: var(--color-white);">{{ $order->recipient_name }}</div>

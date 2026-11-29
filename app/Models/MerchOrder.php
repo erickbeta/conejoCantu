@@ -18,6 +18,7 @@ class MerchOrder extends Model
         'product_title',
         'quantity',
         'unit_price',
+        'shipping_cost',
         'total_amount',
         'size_or_variant',
         'recipient_name',

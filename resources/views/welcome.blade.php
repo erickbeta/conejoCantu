@@ -761,15 +761,9 @@
                             <input type="email" name="recipient_email" value="{{ auth()->user()->email ?? '' }}" required placeholder="ejemplo@correo.com" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Cant. *</label>
-                                <input type="number" name="quantity" min="1" max="20" value="1" required class="w-full bg-brand-black border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Talla</label>
-                                <input type="text" name="size_or_variant" placeholder="S/M/L/XL" class="w-full bg-brand-black border border-white/15 rounded-xl px-2.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
-                            </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Cantidad *</label>
+                            <input type="number" id="merch-quantity-input" name="quantity" min="1" max="20" value="1" oninput="updateMerchTotal()" onchange="updateMerchTotal()" required class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
                         </div>
                     </div>
 
@@ -805,6 +799,25 @@
                     <div>
                         <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Referencias del domicilio (Entre calles, color de fachada, indicaciones)</label>
                         <input type="text" name="references" placeholder="Ej. Entre calle Juárez y Morelos, portón negro" class="w-full bg-brand-black border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:border-brand-red focus:outline-none">
+                    </div>
+
+                    <!-- Desglose de Costo con Envío a Cargo del Comprador -->
+                    @php
+                        $merchShippingCost = (float) ($settings['merch_shipping_cost']->value ?? 150);
+                    @endphp
+                    <div class="p-4 rounded-xl bg-brand-black/90 border border-white/10 space-y-1.5 text-sm">
+                        <div class="flex justify-between text-gray-400">
+                            <span>Subtotal artículo(s):</span>
+                            <span id="merch-summary-subtotal" class="text-white font-semibold">MXN $0.00</span>
+                        </div>
+                        <div class="flex justify-between text-gray-400">
+                            <span>Envío a domicilio (a cargo del comprador):</span>
+                            <span id="merch-summary-shipping" class="text-white font-semibold">+ MXN ${{ number_format($merchShippingCost, 2) }}</span>
+                        </div>
+                        <div class="flex justify-between text-base font-bold pt-2 border-t border-white/10">
+                            <span class="text-white uppercase font-racing tracking-wider text-lg">Total a pagar:</span>
+                            <span id="merch-summary-total" class="text-brand-red text-lg">MXN $0.00</span>
+                        </div>
                     </div>
 
                     <div class="pt-3 flex flex-col sm:flex-row gap-3">
@@ -1382,13 +1395,33 @@ Tendrás acceso a noticias, beneficios y contenido exclusivo, pero sobre todo, s
     <!-- Script de Animaciones y UX -->
     <script>
         // --- Modal de Merch ---
+        let currentMerchUnitPrice = 0;
+        const merchShippingCost = {{ (float) ($settings['merch_shipping_cost']->value ?? 150) }};
+
+        function updateMerchTotal() {
+            const qtyInput = document.getElementById('merch-quantity-input');
+            const qty = Math.max(1, parseInt(qtyInput?.value || '1', 10) || 1);
+            const subtotal = currentMerchUnitPrice * qty;
+            const total = subtotal + merchShippingCost;
+
+            const subEl = document.getElementById('merch-summary-subtotal');
+            const totEl = document.getElementById('merch-summary-total');
+            if (subEl) subEl.innerText = 'MXN $' + subtotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (totEl) totEl.innerText = 'MXN $' + total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
         function openMerchModal(id, title, price, imageSrc) {
             const modal = document.getElementById('merch-modal');
             const inner = modal.children[0];
             
+            currentMerchUnitPrice = parseFloat(price) || 0;
+            const qtyInput = document.getElementById('merch-quantity-input');
+            if (qtyInput) qtyInput.value = 1;
+
             // Llenar datos
             document.getElementById('merch-modal-title').innerText = title;
-            document.getElementById('merch-modal-price').innerText = 'MXN $' + parseFloat(price).toLocaleString('en-US', {minimumFractionDigits: 2});
+            document.getElementById('merch-modal-price').innerText = 'MXN $' + currentMerchUnitPrice.toLocaleString('en-US', {minimumFractionDigits: 2});
+            updateMerchTotal();
             
             // Actualizar acción del formulario
             document.getElementById('merch-checkout-form').action = '/merch/' + id + '/checkout';
